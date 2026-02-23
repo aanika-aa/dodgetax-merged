@@ -1,0 +1,72 @@
+[
+  {
+    "url": "https://comptroller.texas.gov/taxes/publications/96-254/trade-ins.php",
+    "name": "TX Comptroller trade-ins",
+    "description": "TX trade-in deduction rules"
+  },
+  {
+    "url": "https://deldot.gov/About/news/index.shtml?dc=release&id=10712",
+    "name": "DelDOT doc fee release",
+    "description": "DE doc fee 5.25%"
+  },
+  {
+    "url": "https://dor.georgia.gov/motor-vehicles/vehicle-registration-license-plates/vehicle-taxes-title-ad-valorem-tax-tavt-and",
+    "name": "GA DOR TAVT",
+    "description": "GA special reduced rates"
+  },
+  {
+    "url": "https://dor.sc.gov/sites/dor/files/policies/IL17-10.pdf",
+    "name": "SC DOR IL17-10",
+    "description": "SC IMF 5% not to exceed $500"
+  },
+  {
+    "url": "https://dor.sc.gov/sites/dor/files/policies/IL17-10.pdf ; https://law.justia.com/codes/south-carolina/title-56/chapter-3/section-56-3-627/",
+    "name": "dor.sc.gov: IL17 10",
+    "description": "Rate source for SC"
+  },
+  {
+    "url": "https://dor.wa.gov/education/industry-guides/auto-dealers/trade-ins",
+    "name": "WA DOR trade-ins",
+    "description": "WA trade-in exemption guidance"
+  },
+  {
+    "url": "https://law.justia.com/codes/south-carolina/title-56/chapter-3/section-56-3-627/",
+    "name": "SC Code 56-3-627 (Justia)",
+    "description": "SC IMF statutory language"
+  },
+  {
+    "url": "https://mva.maryland.gov/Pages/buying-a-vehicle-in-maryland.aspx",
+    "name": "MD MVA Buying a Vehicle",
+    "description": "MD excise tax 6.5% (MVA guidance)"
+  },
+  {
+    "url": "https://www.dmv.virginia.gov/vehicles/taxes-fees/sut",
+    "name": "VA DMV Motor Vehicle Sales and Use Tax",
+    "description": "VA 4.15% and $75 minimum"
+  },
+  {
+    "url": "https://www.ncdor.gov/taxes-forms/other-taxes-and-fees/motor-vehicle-lease-and-subscription-tax",
+    "name": "NCDOR Lease & Subscription Tax",
+    "description": "NC lease/subscription regime"
+  },
+  {
+    "url": "https://www.ncdot.gov/about-us/how-we-operate/finance-budget/nc-first/Documents/nc-first-brief-edition-3.pdf",
+    "name": "NC DOT HUT brief",
+    "description": "NC HUT 3% and caps (brief)"
+  },
+  {
+    "url": "https://www.ncdot.gov/about-us/how-we-operate/finance-budget/nc-first/Documents/nc-first-brief-edition-3.pdf ; https://www.ncdor.gov/taxes-forms/other-taxes-and-fees/motor-vehicle-lease-and-subscription-tax",
+    "name": "ncdot.gov: nc first brief edition 3",
+    "description": "Rate source for NC"
+  },
+  {
+    "url": "https://www.revenue.alabama.gov/wp-content/uploads/2022/06/Automotive_Sales_Use_Lease_Tax_Guide.pdf",
+    "name": "revenue.alabama.gov: Automotive Sales Use Lease Tax Guide",
+    "description": "Rate source for AL"
+  },
+  {
+    "url": "https://www.salestaxhandbook.com/pdf/datasheets/SalesTaxRatesByState.pdf",
+    "name": "SalesTaxHandbook Sales Tax Rates by State (Feb 2026)",
+    "description": "General state rate + local range + avg combined"
+  }
+]

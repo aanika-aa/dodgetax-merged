@@ -1,0 +1,1289 @@
+{
+  "schema_version": "5.0",
+  "state": "TX",
+  "last_updated": "2026-02-21",
+  "approved_by": "Aanika",
+  "confidence_rubric": {
+    "description": "Standardized confidence scoring rubric \u2014 applied consistently across all states",
+    "tiers": {
+      "0.95_plus": "Statutory exemption, no income test, no verification needed (or one trivially provided form)",
+      "0.85_to_0.94": "Requires one document (e.g. title, exemption cert, resale cert)",
+      "0.75_to_0.84": "Requires income verification OR multiple docs OR complex eligibility conditions",
+      "below_0.75": "Requires income + docs + complex multi-condition eligibility; high error rate"
+    },
+    "established_date": "2026-02-21"
+  },
+  "application_order_schema": {
+    "description": "Statutory application order for TX, CA, AZ, NM \u2014 confirmed per state law",
+    "order": {
+      "1": "Federal exemptions (constitutional or IRA \u2014 e.g., federal government purchaser, federal EV credits)",
+      "2": "State statutory exemptions (full exemptions, partial exemptions, flat-fee transfers)",
+      "3": "Credits (trade-in deductions, out-of-state paid tax credits)"
+    },
+    "stacking_note": "Exemptions within the same order tier are mutually exclusive unless explicitly flagged stackable_with. Credits in order 3 apply to the base as modified by order 1 and 2.",
+    "confirmed_for_states": [
+      "TX",
+      "CA",
+      "AZ"
+    ],
+    "nm_note": "NM application order pending deep-dive \u2014 assume same structure until confirmed",
+    "established_date": "2026-02-21"
+  },
+  "exemptions": [
+    {
+      "id": "TX-009",
+      "name": "Veteran with Orthopedic Service-Connected Disability",
+      "short_name": "veteran_orthopedic",
+      "frequency_rank": 1,
+      "frequency_note": "Highest frequency target \u2014 veteran buyers are high-volume; this is the primary veteran exemption route in TX",
+      "category": "partial_exemption_equipment",
+      "calculation_type": "zero_rate",
+      "cap_amount": null,
+      "applies_to": [
+        "individual"
+      ],
+      "application_order": 2,
+      "application_order_note": "State statutory \u2014 note: no standalone veteran sales tax exemption in TX; routes through orthopedic disability (\u00a7152.086)",
+      "stackable_with": [
+        "TX-001",
+        "TX-002"
+      ],
+      "mutually_exclusive_with": [],
+      "clarifying_question": "Are you a veteran with a service-connected orthopedic disability that requires adaptive vehicle modifications, and do you have a VA letter or medical practitioner statement documenting the orthopedic impairment?",
+      "statutory_citations": [
+        "Tex. Tax Code \u00a7152.086 (orthopedic disability \u2014 correct citation for veteran orthopedic scenario)"
+      ],
+      "tac_citations": [],
+      "confidence_base_score": 0.8,
+      "confidence_rubric_basis": "State statutory, no income test, but requires specific orthopedic documentation \u2014 multiple condition eligibility verification",
+      "submission_form": "TX Form 14-318",
+      "submission_form_url": "https://comptroller.texas.gov/forms/14-318.pdf",
+      "forms_index": [
+        "14-318",
+        "130-U"
+      ],
+      "metadata": {
+        "rule_version": 2,
+        "status": "approved",
+        "source_verified": true,
+        "verified_by": "DodgeTax sprint team",
+        "verified_date": "2026-02-21",
+        "last_reviewed": "2026-02-21",
+        "effective_date": "1991-01-01",
+        "sunset_date": null,
+        "sunset_note": null,
+        "effective_date_note": null
+      },
+      "documentation_required": [
+        {
+          "name": "TX Form 14-318 \u2014 Orthopedically Handicapped Exemption Certificate",
+          "mandatory": true,
+          "acceptable_alternatives": [],
+          "notes": null
+        },
+        {
+          "name": "VA disability determination letter (orthopedic component required)",
+          "mandatory": true,
+          "acceptable_alternatives": [
+            "Licensed medical practitioner statement certifying orthopedic handicap"
+          ],
+          "notes": "VA rating letter alone insufficient \u2014 must document orthopedic component specifically"
+        },
+        {
+          "name": "Form 130-U with exemption notation",
+          "mandatory": true,
+          "acceptable_alternatives": [],
+          "notes": null
+        },
+        {
+          "name": "NOTE: VA rating letter alone insufficient \u2014 orthopedic component must be established",
+          "mandatory": true,
+          "acceptable_alternatives": [],
+          "notes": null
+        }
+      ],
+      "eligibility_conditions": {
+        "operator": "AND",
+        "rules": [
+          {
+            "field": "buyer.veteran_status",
+            "equals": true,
+            "label": "Buyer is a veteran"
+          },
+          {
+            "field": "buyer.disability_type",
+            "equals": "orthopedic",
+            "label": "Disability is orthopedic (service-connected)"
+          },
+          {
+            "field": "buyer.orthopedic_documentation",
+            "equals": true,
+            "label": "Orthopedic documentation provided (VA letter or licensed medical practitioner)"
+          },
+          {
+            "field": "vehicle.requires_adaptive_equipment",
+            "equals": true,
+            "label": "Vehicle requires adaptive modifications for disability"
+          },
+          {
+            "field": "vehicle.buyer_is_titled_owner",
+            "equals": true,
+            "label": "Vehicle purchased for veteran's own use"
+          }
+        ],
+        "clarifying_questions": [
+          {
+            "sequence": 1,
+            "field": "buyer.veteran_status",
+            "question": "Are you a veteran with a service-connected disability?"
+          },
+          {
+            "sequence": 2,
+            "field": "buyer.disability_type",
+            "question": "Does your service-connected disability include an orthopedic component (affecting mobility, limbs, or spine)?",
+            "condition_on": {
+              "field": "buyer.veteran_status",
+              "equals": true
+            }
+          },
+          {
+            "sequence": 3,
+            "field": "buyer.orthopedic_documentation",
+            "question": "Do you have a VA disability letter documenting the orthopedic component, or can you obtain a statement from a licensed medical practitioner?",
+            "condition_on": {
+              "field": "buyer.disability_type",
+              "equals": "orthopedic"
+            }
+          }
+        ]
+      },
+      "ineligibility_conditions": {
+        "operator": "OR",
+        "rules": [
+          {
+            "field": "manual_review_required",
+            "label": "VA disability rating with no orthopedic component (e.g., PTSD, hearing loss alone)"
+          },
+          {
+            "field": "manual_review_required",
+            "label": "Family member purchasing on veteran's behalf without orthopedic certification"
+          },
+          {
+            "field": "manual_review_required",
+            "label": "General 100% disability rating without orthopedic certification"
+          }
+        ]
+      },
+      "calculation": {
+        "type": "zero_rate",
+        "statutory_order": 2,
+        "formula": "tax = (base_vehicle_price * 0.0625) + ($0 on adaptive_devices_and_labor)",
+        "cap": null,
+        "applies_to": "full_tax_amount",
+        "notes": [
+          "Base vehicle: 6.25% applies",
+          "Adaptive devices + installation: 100% exempt",
+          "IMPORTANT: Texas has NO standalone veteran motor vehicle sales tax exemption \u2014 routes through \u00a7152.086"
+        ],
+        "example": null
+      },
+      "flat_amount": null
+    },
+    {
+      "id": "TX-002",
+      "name": "Orthopedically Handicapped Person \u2014 Adaptive Devices",
+      "short_name": "disability_adaptive",
+      "frequency_rank": 3,
+      "frequency_note": "Lower frequency but high dollar value \u2014 adaptive equipment can be $5k\u2013$30k+",
+      "category": "partial_exemption_equipment",
+      "calculation_type": "zero_rate",
+      "cap_amount": null,
+      "applies_to": [
+        "individual"
+      ],
+      "application_order": 2,
+      "application_order_note": "State statutory exemption \u2014 applies after federal exemptions",
+      "stackable_with": [
+        "TX-001",
+        "TX-009"
+      ],
+      "mutually_exclusive_with": [],
+      "clarifying_question": "Does the vehicle require adaptive modifications for a driver with an orthopedic disability, and do you have a restricted Texas driver's license or a licensed medical practitioner's statement?",
+      "statutory_citations": [
+        "Tex. Tax Code \u00a7152.086"
+      ],
+      "tac_citations": [],
+      "confidence_base_score": 0.88,
+      "confidence_rubric_basis": "State statutory, no income test, requires medical/DMV doc \u2014 one document tier",
+      "submission_form": "TX Form 14-318",
+      "submission_form_url": "https://comptroller.texas.gov/forms/14-318.pdf",
+      "forms_index": [
+        "14-318",
+        "130-U"
+      ],
+      "metadata": {
+        "rule_version": 2,
+        "status": "approved",
+        "source_verified": true,
+        "verified_by": "DodgeTax sprint team",
+        "verified_date": "2026-02-21",
+        "last_reviewed": "2026-02-21",
+        "effective_date": "1991-01-01",
+        "sunset_date": null,
+        "sunset_note": null,
+        "effective_date_note": null
+      },
+      "documentation_required": [
+        {
+          "name": "Form 14-318 (Texas Motor Vehicle Orthopedically Handicapped Exemption Certificate)",
+          "mandatory": true,
+          "acceptable_alternatives": [],
+          "notes": null
+        },
+        {
+          "name": "EITHER: Restricted Texas driver's license showing modification requirement",
+          "mandatory": true,
+          "acceptable_alternatives": [],
+          "notes": null
+        },
+        {
+          "name": "OR: Written statement from licensed medical practitioner certifying orthopedic handicap",
+          "mandatory": true,
+          "acceptable_alternatives": [],
+          "notes": null
+        },
+        {
+          "name": "Form 130-U with exemption notation",
+          "mandatory": true,
+          "acceptable_alternatives": [],
+          "notes": null
+        }
+      ],
+      "eligibility_conditions": {
+        "operator": "AND",
+        "rules": [
+          {
+            "field": "buyer.has_orthopedic_handicap",
+            "equals": true,
+            "label": "Buyer has orthopedic handicap requiring adaptive modifications"
+          },
+          {
+            "operator": "OR",
+            "label": "Documentation of orthopedic handicap",
+            "rules": [
+              {
+                "field": "buyer.tx_license_orthopedic_restriction",
+                "equals": true,
+                "label": "Texas driver's license with orthopedic restriction notation"
+              },
+              {
+                "field": "buyer.medical_practitioner_statement",
+                "equals": true,
+                "label": "Written statement from licensed medical practitioner"
+              }
+            ]
+          },
+          {
+            "field": "vehicle.has_adaptive_equipment",
+            "equals": true,
+            "label": "Vehicle is equipped with adaptive devices"
+          }
+        ],
+        "clarifying_questions": [
+          {
+            "sequence": 1,
+            "field": "buyer.has_orthopedic_handicap",
+            "question": "Do you have an orthopedic disability that requires adaptive modifications to operate a vehicle?"
+          },
+          {
+            "sequence": 2,
+            "field": "buyer.orthopedic_documentation",
+            "question": "Do you have a Texas driver's license with an orthopedic restriction, or can you obtain a statement from a licensed medical practitioner certifying the orthopedic handicap?",
+            "condition_on": {
+              "field": "buyer.has_orthopedic_handicap",
+              "equals": true
+            }
+          }
+        ]
+      },
+      "ineligibility_conditions": {
+        "operator": "OR",
+        "rules": [
+          {
+            "field": "manual_review_required",
+            "label": "Base vehicle price is NOT exempt \u2014 only adaptive devices and labor"
+          },
+          {
+            "field": "manual_review_required",
+            "label": "General disability without orthopedic component"
+          },
+          {
+            "field": "manual_review_required",
+            "label": "Veteran status alone without orthopedic certification"
+          }
+        ]
+      },
+      "calculation": {
+        "type": "zero_rate",
+        "statutory_order": 2,
+        "formula": "tax = (base_vehicle_price * 0.0625) + ($0 on adaptive_devices_and_labor)",
+        "cap": null,
+        "applies_to": "full_tax_amount",
+        "notes": [
+          "Adaptive devices + installation labor: 100% exempt",
+          "Base vehicle: standard 6.25% applies"
+        ],
+        "example": null
+      },
+      "flat_amount": null
+    },
+    {
+      "id": "TX-003",
+      "name": "Gift Transfer Between Qualifying Relatives",
+      "short_name": "family_gift",
+      "frequency_rank": 4,
+      "frequency_note": "Moderate frequency \u2014 common in family vehicle transfers",
+      "category": "flat_tax_transfer",
+      "calculation_type": "flat",
+      "cap_amount": null,
+      "flat_amount": 10.0,
+      "applies_to": [
+        "individual"
+      ],
+      "application_order": 2,
+      "application_order_note": "State statutory \u2014 replaces standard rate calculation entirely",
+      "stackable_with": [],
+      "mutually_exclusive_with": [
+        "TX-001",
+        "TX-007",
+        "TX-008"
+      ],
+      "clarifying_question": "Is this a gift (no money exchanged) between spouses, parent/child, siblings, or grandparent/grandchild?",
+      "statutory_citations": [
+        "Tex. Tax Code \u00a7152.025"
+      ],
+      "tac_citations": [],
+      "confidence_base_score": 0.92,
+      "confidence_rubric_basis": "Statutory, no income test, one form (14-317)",
+      "submission_form": "TX Form 14-317",
+      "submission_form_url": "https://comptroller.texas.gov/forms/14-317.pdf",
+      "forms_index": [
+        "14-317"
+      ],
+      "metadata": {
+        "rule_version": 2,
+        "status": "approved",
+        "source_verified": true,
+        "verified_by": "DodgeTax sprint team",
+        "verified_date": "2026-02-21",
+        "last_reviewed": "2026-02-21",
+        "effective_date": "1991-01-01",
+        "sunset_date": null,
+        "sunset_note": null,
+        "effective_date_note": null
+      },
+      "documentation_required": [
+        {
+          "name": "TX Form 14-317 \u2014 Affidavit of Motor Vehicle Gift Transfer",
+          "mandatory": true,
+          "acceptable_alternatives": [],
+          "notes": null
+        },
+        {
+          "name": "Filed with county tax assessor-collector",
+          "mandatory": true,
+          "acceptable_alternatives": [],
+          "notes": null
+        },
+        {
+          "name": "Proof of qualifying relationship may be requested",
+          "mandatory": false,
+          "acceptable_alternatives": [],
+          "notes": "May be requested \u2014 not always required at time of filing"
+        }
+      ],
+      "eligibility_conditions": {
+        "operator": "AND",
+        "rules": [
+          {
+            "field": "buyer.relationship_to_seller",
+            "in": [
+              "spouse",
+              "parent",
+              "child",
+              "sibling",
+              "grandparent",
+              "grandchild"
+            ],
+            "label": "Qualifying family relationship"
+          },
+          {
+            "field": "transaction.monetary_consideration",
+            "equals": 0,
+            "label": "No monetary consideration exchanged"
+          },
+          {
+            "field": "buyer.is_natural_person",
+            "equals": true,
+            "label": "Both parties are individuals (not entities)"
+          },
+          {
+            "field": "seller.owned_vehicle",
+            "equals": true,
+            "label": "Seller is current owner (not gifting a newly purchased vehicle)"
+          }
+        ],
+        "clarifying_questions": [
+          {
+            "sequence": 1,
+            "field": "buyer.relationship_to_seller",
+            "question": "What is your relationship to the person giving you the vehicle?"
+          },
+          {
+            "sequence": 2,
+            "field": "transaction.monetary_consideration",
+            "question": "Is any money or other compensation being exchanged as part of this transfer?"
+          }
+        ]
+      },
+      "ineligibility_conditions": {
+        "operator": "OR",
+        "rules": [
+          {
+            "field": "manual_review_required",
+            "label": "Any monetary consideration exchanged (even partial payment \u2014 becomes taxable sale)"
+          },
+          {
+            "field": "manual_review_required",
+            "label": "Non-qualifying relatives"
+          },
+          {
+            "field": "manual_review_required",
+            "label": "Entity-to-person or person-to-entity transfers"
+          }
+        ]
+      },
+      "calculation": {
+        "type": "flat",
+        "statutory_order": 2,
+        "formula": "tax = $10.00 flat (regardless of vehicle value)",
+        "cap": null,
+        "applies_to": "transaction",
+        "notes": [
+          "$10 gift tax \u2014 not a percentage of value"
+        ],
+        "example": null,
+        "flat_amount": null
+      }
+    },
+    {
+      "id": "TX-004",
+      "name": "Out-of-State Use (Export) Exemption",
+      "short_name": "out_of_state_use",
+      "frequency_rank": 5,
+      "frequency_note": "Moderate volume for multi-state dealers and marketplace platforms",
+      "category": "full_exemption_intent_based",
+      "calculation_type": "zero_rate",
+      "cap_amount": null,
+      "applies_to": [
+        "individual",
+        "dealer",
+        "fleet"
+      ],
+      "application_order": 2,
+      "application_order_note": "State statutory \u2014 applies when vehicle leaves Texas for permanent use",
+      "stackable_with": [
+        "TX-001"
+      ],
+      "mutually_exclusive_with": [
+        "TX-003",
+        "TX-007",
+        "TX-008"
+      ],
+      "clarifying_question": "Will this vehicle be registered and primarily used outside of Texas, and will it leave Texas within 5 days of purchase?",
+      "statutory_citations": [
+        "Tex. Tax Code \u00a7152.092",
+        "Tex. Tax Code \u00a7152.028 (use tax clawback if returned)"
+      ],
+      "tac_citations": [],
+      "confidence_base_score": 0.85,
+      "confidence_rubric_basis": "State statutory, no income test, requires one certification form (14-312)",
+      "submission_form": "TX Form 14-312",
+      "submission_form_url": "https://comptroller.texas.gov/forms/14-312.pdf",
+      "forms_index": [
+        "14-312",
+        "130-U"
+      ],
+      "metadata": {
+        "rule_version": 2,
+        "status": "approved",
+        "source_verified": true,
+        "verified_by": "DodgeTax sprint team",
+        "verified_date": "2026-02-21",
+        "last_reviewed": "2026-02-21",
+        "effective_date": "1991-01-01",
+        "sunset_date": null,
+        "sunset_note": null,
+        "effective_date_note": null
+      },
+      "documentation_required": [
+        {
+          "name": "Form 14-312 (Texas Motor Vehicle Sales Tax Exemption Certificate \u2013 For Vehicles Taken Out of State)",
+          "mandatory": true,
+          "acceptable_alternatives": [],
+          "notes": null
+        },
+        {
+          "name": "Signed by purchaser at time of sale",
+          "mandatory": true,
+          "acceptable_alternatives": [],
+          "notes": null
+        },
+        {
+          "name": "Seller retains certificate for 4 years",
+          "mandatory": true,
+          "acceptable_alternatives": [],
+          "notes": null
+        },
+        {
+          "name": "Seller sends copy to Texas Comptroller",
+          "mandatory": true,
+          "acceptable_alternatives": [],
+          "notes": null
+        }
+      ],
+      "eligibility_conditions": {
+        "operator": "AND",
+        "rules": [
+          {
+            "field": "vehicle.primary_state_of_use",
+            "not_equals": "TX",
+            "label": "Vehicle purchased for use outside Texas"
+          },
+          {
+            "field": "vehicle.leaves_tx_within_days",
+            "lte": 5,
+            "label": "Vehicle leaves Texas within 5 days of purchase"
+          },
+          {
+            "field": "vehicle.registration_state",
+            "not_equals": "TX",
+            "label": "Vehicle will be registered outside Texas"
+          }
+        ],
+        "clarifying_questions": [
+          {
+            "sequence": 1,
+            "field": "vehicle.primary_state_of_use",
+            "question": "Will this vehicle be registered and primarily used outside of Texas?"
+          },
+          {
+            "sequence": 2,
+            "field": "vehicle.leaves_tx_within_days",
+            "question": "Will the vehicle leave Texas within 5 days of purchase?",
+            "condition_on": {
+              "field": "vehicle.primary_state_of_use",
+              "not_equals": "TX"
+            }
+          }
+        ]
+      },
+      "ineligibility_conditions": {
+        "operator": "OR",
+        "rules": [
+          {
+            "field": "manual_review_required",
+            "label": "Vehicle registered or primarily used in Texas"
+          },
+          {
+            "field": "manual_review_required",
+            "label": "Vehicle returns to Texas within 1 year for use"
+          }
+        ]
+      },
+      "calculation": {
+        "type": "zero_rate",
+        "statutory_order": 2,
+        "formula": "Texas motor vehicle tax = $0",
+        "cap": null,
+        "applies_to": "full_tax_amount",
+        "notes": [
+          "Clawback: use tax at 6.25% applies if vehicle returned to TX use within 1 year"
+        ],
+        "example": null
+      },
+      "flat_amount": null
+    },
+    {
+      "id": "TX-006",
+      "name": "Public / Nonprofit Organization Exemption",
+      "short_name": "nonprofit_purchaser",
+      "frequency_rank": 6,
+      "frequency_note": "Moderate frequency for fleet/organizational purchases",
+      "category": "full_exemption_entity_based",
+      "calculation_type": "zero_rate",
+      "cap_amount": null,
+      "applies_to": [
+        "nonprofit"
+      ],
+      "application_order": 2,
+      "application_order_note": "State statutory \u2014 federal instrumentalities qualify via constitutional exemption (order 1)",
+      "stackable_with": [],
+      "mutually_exclusive_with": [
+        "TX-001",
+        "TX-003",
+        "TX-007",
+        "TX-008"
+      ],
+      "clarifying_question": "Is this purchase being made by a 501(c)(3) nonprofit, church, volunteer fire/EMS organization, or federal government entity \u2014 in the organization's name \u2014 for its exempt purpose?",
+      "statutory_citations": [
+        "Tex. Tax Code \u00a7152.088 (churches and religious societies)",
+        "Tex. Tax Code \u00a7152.087 (volunteer fire and EMS departments)",
+        "26 U.S.C. \u00a7501(a) (federal exemption \u2014 incorporated by reference for federal instrumentalities)"
+      ],
+      "tac_citations": [],
+      "confidence_base_score": 0.9,
+      "confidence_rubric_basis": "State statutory, no income test, one determination letter required",
+      "submission_form": "TX Form 130-U",
+      "submission_form_url": "https://www.txdmv.gov/sites/default/files/body-files/130-U.pdf",
+      "forms_index": [
+        "130-U"
+      ],
+      "metadata": {
+        "rule_version": 2,
+        "status": "approved",
+        "source_verified": true,
+        "verified_by": "DodgeTax sprint team",
+        "verified_date": "2026-02-21",
+        "last_reviewed": "2026-02-21",
+        "effective_date": "1991-01-01",
+        "sunset_date": null,
+        "sunset_note": null,
+        "effective_date_note": null
+      },
+      "documentation_required": [
+        {
+          "name": "501(c)(3) IRS determination letter OR federal exemption documentation OR church/religious org documentation",
+          "mandatory": true,
+          "acceptable_alternatives": [],
+          "notes": null
+        },
+        {
+          "name": "Form 130-U with exemption claim notation",
+          "mandatory": true,
+          "acceptable_alternatives": [],
+          "notes": null
+        },
+        {
+          "name": "Seller retains documentation for 4 years",
+          "mandatory": true,
+          "acceptable_alternatives": [],
+          "notes": null
+        }
+      ],
+      "eligibility_conditions": {
+        "operator": "AND",
+        "rules": [
+          {
+            "field": "buyer.entity_type",
+            "in": [
+              "501c3",
+              "volunteer_fire",
+              "volunteer_ems",
+              "church",
+              "federal_instrumentality"
+            ],
+            "label": "Qualifying entity type"
+          },
+          {
+            "field": "transaction.purchaser_is_entity",
+            "equals": true,
+            "label": "Vehicle purchased in organization's legal name"
+          },
+          {
+            "field": "vehicle.use_type",
+            "equals": "exempt_purpose",
+            "label": "Vehicle used exclusively/primarily for exempt purpose"
+          },
+          {
+            "field": "buyer.irs_determination_letter",
+            "equals": true,
+            "conditional_on": {
+              "field": "buyer.entity_type",
+              "equals": "501c3"
+            },
+            "label": "IRS determination letter on file (501(c)(3) only)"
+          }
+        ],
+        "clarifying_questions": [
+          {
+            "sequence": 1,
+            "field": "buyer.entity_type",
+            "question": "Is the purchasing organization a 501(c)(3) nonprofit, volunteer fire/EMS department, church, or federal government entity?"
+          },
+          {
+            "sequence": 2,
+            "field": "transaction.purchaser_is_entity",
+            "question": "Is the vehicle being purchased in the organization's legal name (not an individual's name)?"
+          }
+        ]
+      },
+      "ineligibility_conditions": {
+        "operator": "OR",
+        "rules": [
+          {
+            "field": "manual_review_required",
+            "label": "State or local government entities (different statutory basis \u2014 \u00a7152.089)"
+          },
+          {
+            "field": "manual_review_required",
+            "label": "For-profit entities regardless of charitable purpose"
+          },
+          {
+            "field": "manual_review_required",
+            "label": "Individual purchasers who plan to donate vehicle post-purchase"
+          },
+          {
+            "field": "manual_review_required",
+            "label": "Mixed personal/organizational use where personal use is more than incidental"
+          }
+        ]
+      },
+      "calculation": {
+        "type": "zero_rate",
+        "statutory_order": 2,
+        "formula": "Texas motor vehicle tax = $0",
+        "cap": null,
+        "applies_to": "full_tax_amount",
+        "notes": [
+          "Full exemption on base vehicle and all installed equipment"
+        ],
+        "example": null
+      },
+      "flat_amount": null
+    },
+    {
+      "id": "TX-007",
+      "name": "Even Exchange of Motor Vehicles",
+      "short_name": "even_exchange",
+      "frequency_rank": 8,
+      "frequency_note": "Low frequency \u2014 uncommon but important edge case",
+      "category": "flat_tax_transfer",
+      "calculation_type": "flat",
+      "cap_amount": null,
+      "flat_amount_per_party": 5.0,
+      "applies_to": [
+        "individual",
+        "dealer"
+      ],
+      "application_order": 2,
+      "application_order_note": "State statutory \u2014 replaces standard rate calculation",
+      "stackable_with": [],
+      "mutually_exclusive_with": [
+        "TX-001",
+        "TX-003",
+        "TX-008"
+      ],
+      "clarifying_question": "Are two parties exchanging vehicles of equal value with no money changing hands between them?",
+      "statutory_citations": [
+        "Tex. Tax Code \u00a7152.024"
+      ],
+      "tac_citations": [],
+      "confidence_base_score": 0.94,
+      "confidence_rubric_basis": "Statutory, no income test, minimal documentation",
+      "submission_form": "TX Form 130-U",
+      "submission_form_url": "https://www.txdmv.gov/sites/default/files/body-files/130-U.pdf",
+      "forms_index": [
+        "130-U"
+      ],
+      "metadata": {
+        "rule_version": 2,
+        "status": "approved",
+        "source_verified": true,
+        "verified_by": "DodgeTax sprint team",
+        "verified_date": "2026-02-21",
+        "last_reviewed": "2026-02-21",
+        "effective_date": "1991-01-01",
+        "sunset_date": null,
+        "sunset_note": null,
+        "effective_date_note": null
+      },
+      "documentation_required": [
+        {
+          "name": "Form 130-U for each vehicle transferred",
+          "mandatory": true,
+          "acceptable_alternatives": [],
+          "notes": null
+        },
+        {
+          "name": "Documentation establishing equal vehicle values",
+          "mandatory": true,
+          "acceptable_alternatives": [],
+          "notes": null
+        },
+        {
+          "name": "Both parties submit to county tax assessor-collector",
+          "mandatory": true,
+          "acceptable_alternatives": [],
+          "notes": null
+        }
+      ],
+      "eligibility_conditions": {
+        "operator": "AND",
+        "rules": [
+          {
+            "field": "transaction.is_even_exchange",
+            "equals": true,
+            "label": "Both parties exchange motor vehicles of equal value"
+          },
+          {
+            "field": "transaction.monetary_consideration",
+            "equals": 0,
+            "label": "No monetary consideration (boot) exchanged"
+          },
+          {
+            "field": "trade_in.is_motor_vehicle",
+            "equals": true,
+            "label": "Both vehicles are motor vehicles under Texas law"
+          }
+        ],
+        "clarifying_questions": [
+          {
+            "sequence": 1,
+            "field": "transaction.is_even_exchange",
+            "question": "Are two parties exchanging vehicles of equal value with no money changing hands between them?"
+          }
+        ]
+      },
+      "ineligibility_conditions": {
+        "operator": "OR",
+        "rules": [
+          {
+            "field": "manual_review_required",
+            "label": "Any cash boot exchanged (even $1 triggers standard tax)"
+          },
+          {
+            "field": "manual_review_required",
+            "label": "Non-motor-vehicle property included in exchange"
+          },
+          {
+            "field": "manual_review_required",
+            "label": "Trade-in within dealer sale (use TX-001 instead)"
+          }
+        ]
+      },
+      "calculation": {
+        "type": "flat",
+        "statutory_order": 2,
+        "formula": "Each party pays $5.00; total transaction tax = $10.00",
+        "cap": null,
+        "applies_to": "transaction",
+        "notes": [
+          "$5 per party regardless of vehicle values"
+        ],
+        "example": null,
+        "flat_amount": null
+      },
+      "flat_amount": null
+    },
+    {
+      "id": "TX-008",
+      "name": "New Resident \u2014 Previously Registered Vehicle",
+      "short_name": "new_resident",
+      "frequency_rank": 8,
+      "frequency_note": "Low-moderate frequency \u2014 relevant for Ekho multi-state transactions",
+      "category": "flat_tax_transfer",
+      "calculation_type": "flat",
+      "cap_amount": null,
+      "flat_amount": 90.0,
+      "applies_to": [
+        "individual"
+      ],
+      "application_order": 2,
+      "application_order_note": "State statutory \u2014 replaces standard rate for qualifying new residents",
+      "stackable_with": [],
+      "mutually_exclusive_with": [
+        "TX-001",
+        "TX-003",
+        "TX-007"
+      ],
+      "clarifying_question": "Are you a new Texas resident bringing a vehicle you already owned and registered in another state?",
+      "statutory_citations": [
+        "Tex. Tax Code \u00a7152.023"
+      ],
+      "tac_citations": [],
+      "confidence_base_score": 0.93,
+      "confidence_rubric_basis": "Statutory, no income test, one document (prior registration)",
+      "submission_form": "TX Form 130-U",
+      "submission_form_url": "https://www.txdmv.gov/sites/default/files/body-files/130-U.pdf",
+      "forms_index": [
+        "130-U"
+      ],
+      "metadata": {
+        "rule_version": 2,
+        "status": "approved",
+        "source_verified": true,
+        "verified_by": "DodgeTax sprint team",
+        "verified_date": "2026-02-21",
+        "last_reviewed": "2026-02-21",
+        "effective_date": "1991-01-01",
+        "sunset_date": null,
+        "sunset_note": null,
+        "effective_date_note": null
+      },
+      "documentation_required": [
+        {
+          "name": "Prior state/country title or registration in new resident's name",
+          "mandatory": true,
+          "acceptable_alternatives": [],
+          "notes": null
+        },
+        {
+          "name": "Form 130-U",
+          "mandatory": true,
+          "acceptable_alternatives": [],
+          "notes": null
+        },
+        {
+          "name": "Proof of Texas residency establishment (driver's license application, utility bill, etc.)",
+          "mandatory": true,
+          "acceptable_alternatives": [],
+          "notes": null
+        }
+      ],
+      "eligibility_conditions": {
+        "operator": "AND",
+        "rules": [
+          {
+            "field": "buyer.is_new_texas_resident",
+            "equals": true,
+            "label": "Buyer is establishing Texas residency for the first time"
+          },
+          {
+            "field": "vehicle.previously_registered_out_of_state",
+            "equals": true,
+            "label": "Vehicle previously registered in another state/country in buyer's name"
+          },
+          {
+            "field": "vehicle.purchase_location",
+            "not_equals": "TX",
+            "label": "Vehicle brought from out of state (not purchased new in Texas)"
+          }
+        ],
+        "clarifying_questions": [
+          {
+            "sequence": 1,
+            "field": "buyer.is_new_texas_resident",
+            "question": "Are you a new Texas resident bringing a vehicle you already owned and registered in another state?"
+          }
+        ]
+      },
+      "ineligibility_conditions": {
+        "operator": "OR",
+        "rules": [
+          {
+            "field": "manual_review_required",
+            "label": "Vehicle purchased NEW in Texas (standard 6.25% applies)"
+          },
+          {
+            "field": "manual_review_required",
+            "label": "Vehicle not previously registered in purchaser's name"
+          },
+          {
+            "field": "manual_review_required",
+            "label": "Prior Texas resident returning (must verify prior registration status)"
+          }
+        ]
+      },
+      "calculation": {
+        "type": "flat",
+        "statutory_order": 2,
+        "formula": "Texas new resident tax = $90.00 flat",
+        "cap": null,
+        "applies_to": "transaction",
+        "notes": [
+          "$90 regardless of vehicle age or value"
+        ],
+        "example": null,
+        "flat_amount": null
+      }
+    },
+    {
+      "id": "TX-005",
+      "name": "Agricultural and Timber Operations",
+      "short_name": "agricultural_timber",
+      "frequency_rank": 9,
+      "frequency_note": "Low frequency \u2014 specific to qualifying farm/ranch/timber buyers",
+      "category": "full_exemption_intent_based",
+      "calculation_type": "zero_rate",
+      "cap_amount": null,
+      "applies_to": [
+        "individual",
+        "fleet"
+      ],
+      "application_order": 2,
+      "application_order_note": "State statutory exemption",
+      "stackable_with": [],
+      "mutually_exclusive_with": [
+        "TX-001",
+        "TX-003",
+        "TX-007"
+      ],
+      "clarifying_question": "Do you have a Texas Comptroller-issued Agricultural or Timber Registration Number, and will this vehicle be used exclusively for farm or timber operations?",
+      "statutory_citations": [
+        "Tex. Tax Code \u00a7152.090"
+      ],
+      "tac_citations": [],
+      "confidence_base_score": 0.82,
+      "confidence_rubric_basis": "State statutory, no income test, but requires pre-registered Ag/Timber number \u2014 multiple doc verification",
+      "submission_form": "TX Form 14-319",
+      "submission_form_url": "https://comptroller.texas.gov/forms/14-319.pdf",
+      "forms_index": [
+        "14-319",
+        "130-U"
+      ],
+      "metadata": {
+        "rule_version": 2,
+        "status": "approved",
+        "source_verified": true,
+        "verified_by": "DodgeTax sprint team",
+        "verified_date": "2026-02-21",
+        "last_reviewed": "2026-02-21",
+        "effective_date": "1991-01-01",
+        "sunset_date": null,
+        "sunset_note": null,
+        "effective_date_note": null
+      },
+      "documentation_required": [
+        {
+          "name": "Valid Comptroller-issued Ag/Timber Registration Number (must appear on Form 130-U)",
+          "mandatory": true,
+          "acceptable_alternatives": [],
+          "notes": null
+        },
+        {
+          "name": "Form 14-319 (Texas Motor Vehicle Tax Exemption Certificate for Agricultural/Timber)",
+          "mandatory": true,
+          "acceptable_alternatives": [],
+          "notes": null
+        },
+        {
+          "name": "Form 130-U showing Ag/Timber Number",
+          "mandatory": true,
+          "acceptable_alternatives": [],
+          "notes": null
+        }
+      ],
+      "eligibility_conditions": {
+        "operator": "AND",
+        "rules": [
+          {
+            "field": "buyer.ag_timber_registration_number",
+            "not_null": true,
+            "label": "Valid Texas Ag/Timber Registration Number on file"
+          },
+          {
+            "field": "buyer.ag_timber_registration_expired",
+            "equals": false,
+            "label": "Registration number not expired"
+          },
+          {
+            "field": "vehicle.primary_use",
+            "in": [
+              "agricultural",
+              "timber"
+            ],
+            "label": "Vehicle used exclusively/primarily in farm or timber operations"
+          },
+          {
+            "field": "vehicle.qualifies_as_farm_vehicle",
+            "equals": true,
+            "label": "Vehicle qualifies as farm machine under \u00a7152.090"
+          }
+        ],
+        "clarifying_questions": [
+          {
+            "sequence": 1,
+            "field": "buyer.ag_timber_registration_number",
+            "question": "Do you have a valid Texas Comptroller-issued Agricultural or Timber Registration Number?"
+          },
+          {
+            "sequence": 2,
+            "field": "vehicle.primary_use",
+            "question": "Will this vehicle be used exclusively or primarily in farm or timber production (not for personal transportation)?",
+            "condition_on": {
+              "field": "buyer.ag_timber_registration_number",
+              "not_null": true
+            }
+          }
+        ]
+      },
+      "ineligibility_conditions": {
+        "operator": "OR",
+        "rules": [
+          {
+            "field": "manual_review_required",
+            "label": "No valid Ag/Timber Registration Number"
+          },
+          {
+            "field": "manual_review_required",
+            "label": "Vehicle used for personal transportation as primary purpose"
+          },
+          {
+            "field": "manual_review_required",
+            "label": "Standard pickup trucks without farm modification"
+          }
+        ]
+      },
+      "calculation": {
+        "type": "zero_rate",
+        "statutory_order": 2,
+        "formula": "Texas motor vehicle tax = $0",
+        "cap": null,
+        "applies_to": "full_tax_amount",
+        "notes": [
+          "Use tax clawback if vehicle converted to non-qualifying use"
+        ],
+        "example": null
+      },
+      "flat_amount": null
+    },
+    {
+      "id": "TX-001",
+      "name": "Trade-In Deduction",
+      "short_name": "trade_in",
+      "frequency_rank": 2,
+      "frequency_note": "High volume \u2014 present in most dealer transactions",
+      "category": "tax_base_reduction",
+      "calculation_type": "percentage",
+      "cap_amount": null,
+      "applies_to": [
+        "individual",
+        "dealer",
+        "fleet"
+      ],
+      "application_order": 3,
+      "application_order_note": "Credit \u2014 applied after state statutory exemptions",
+      "stackable_with": [
+        "TX-004",
+        "TX-005"
+      ],
+      "mutually_exclusive_with": [
+        "TX-007"
+      ],
+      "clarifying_question": "Is the trade-in vehicle a motor vehicle, and was it transferred to the seller as part of this same transaction?",
+      "statutory_citations": [
+        "Tex. Tax Code \u00a7152.002 (definition of 'total consideration')",
+        "Tex. Tax Code \u00a7152.021 (retail sales tax)"
+      ],
+      "tac_citations": [],
+      "confidence_base_score": 0.95,
+      "confidence_rubric_basis": "Statutory deduction, no income test, one document (Form 130-U)",
+      "submission_form": "TX Form 130-U",
+      "submission_form_url": "https://www.txdmv.gov/sites/default/files/body-files/130-U.pdf",
+      "forms_index": [
+        "130-U"
+      ],
+      "metadata": {
+        "rule_version": 2,
+        "status": "approved",
+        "source_verified": true,
+        "verified_by": "DodgeTax sprint team",
+        "verified_date": "2026-02-21",
+        "last_reviewed": "2026-02-21",
+        "effective_date": "1991-01-01",
+        "sunset_date": null,
+        "sunset_note": null,
+        "effective_date_note": null
+      },
+      "documentation_required": [
+        {
+          "name": "Form 130-U showing trade-in vehicle description and value",
+          "mandatory": true,
+          "acceptable_alternatives": [],
+          "notes": null
+        },
+        {
+          "name": "Dealer signature on title application",
+          "mandatory": true,
+          "acceptable_alternatives": [],
+          "notes": null
+        },
+        {
+          "name": "For split trade-ins: cross-referenced receipts for each vehicle",
+          "mandatory": true,
+          "acceptable_alternatives": [],
+          "notes": null
+        }
+      ],
+      "eligibility_conditions": {
+        "operator": "AND",
+        "rules": [
+          {
+            "field": "trade_in.is_motor_vehicle",
+            "equals": true,
+            "label": "Trade-in is a motor vehicle"
+          },
+          {
+            "field": "trade_in.same_transaction",
+            "equals": true,
+            "label": "Trade-in occurs within same sales transaction"
+          },
+          {
+            "field": "trade_in.transfers_to_seller",
+            "equals": true,
+            "label": "Trade-in vehicle transfers directly to seller (not third party)"
+          }
+        ],
+        "clarifying_questions": [
+          {
+            "sequence": 1,
+            "field": "trade_in.is_motor_vehicle",
+            "question": "Is the vehicle being traded in a motor vehicle (not a boat, trailer, or other property)?"
+          },
+          {
+            "sequence": 2,
+            "field": "trade_in.same_transaction",
+            "question": "Is the trade-in part of this same transaction \u2014 not a separate sale?"
+          }
+        ]
+      },
+      "ineligibility_conditions": {
+        "operator": "OR",
+        "rules": [
+          {
+            "field": "manual_review_required",
+            "label": "Trade-in of non-motor-vehicle property"
+          },
+          {
+            "field": "manual_review_required",
+            "label": "Separate transactions"
+          },
+          {
+            "field": "manual_review_required",
+            "label": "Trade-in going to party other than seller"
+          }
+        ]
+      },
+      "calculation": {
+        "type": "percentage",
+        "statutory_order": 3,
+        "formula": "tax = max(0, (purchase_price - trade_in_value)) * 0.0625",
+        "cap": null,
+        "applies_to": "taxable_base_after_deductions",
+        "notes": [
+          "If trade-in value > purchase price, tax = $0",
+          "SPV floor applies first on private-party sales, then trade-in deducted",
+          "Deduction limited to actual vehicle value, not payoff amount"
+        ],
+        "example": {
+          "purchase_price": 25000,
+          "trade_in_value": 10000,
+          "taxable_base": 15000,
+          "tax_owed": 937.5
+        }
+      },
+      "flat_amount": null
+    }
+  ]
+}

@@ -1,0 +1,1775 @@
+{
+  "schema_version": "5.0",
+  "state": "CA",
+  "last_updated": "2026-02-21",
+  "approved_by": "Aanika",
+  "confidence_rubric": {
+    "description": "Standardized confidence scoring rubric \u2014 applied consistently across all states",
+    "tiers": {
+      "0.95_plus": "Statutory exemption, no income test, no verification needed (or one trivially provided form)",
+      "0.85_to_0.94": "Requires one document (e.g. title, exemption cert, resale cert)",
+      "0.75_to_0.84": "Requires income verification OR multiple docs OR complex eligibility conditions",
+      "below_0.75": "Requires income + docs + complex multi-condition eligibility; high error rate"
+    },
+    "established_date": "2026-02-21"
+  },
+  "application_order_schema": {
+    "description": "Statutory application order for TX, CA, AZ, NM \u2014 confirmed per state law",
+    "order": {
+      "1": "Federal exemptions (constitutional or IRA \u2014 e.g., federal government purchaser, federal EV credits)",
+      "2": "State statutory exemptions (full exemptions, partial exemptions, flat-fee transfers)",
+      "3": "Credits (trade-in deductions, out-of-state paid tax credits)"
+    },
+    "stacking_note": "Exemptions within the same order tier are mutually exclusive unless explicitly flagged stackable_with. Credits in order 3 apply to the base as modified by order 1 and 2.",
+    "confirmed_for_states": [
+      "TX",
+      "CA",
+      "AZ"
+    ],
+    "nm_note": "NM application order pending deep-dive \u2014 assume same structure until confirmed",
+    "established_date": "2026-02-21"
+  },
+  "exemptions": [
+    {
+      "id": "CA-EV-001",
+      "name": "Federal EV Tax Credit \u2014 New Vehicle (IRA \u00a730D)",
+      "short_name": "ev_federal_new",
+      "frequency_rank": 1,
+      "frequency_note": "Highest priority \u2014 covers the most buyers; trickiest calculation in system (test case 5)",
+      "category": "federal_tax_credit",
+      "calculation_type": "capped_credit",
+      "cap_amount": 7500.0,
+      "applies_to": [
+        "individual"
+      ],
+      "application_order": 1,
+      "application_order_note": "Federal exemption \u2014 applied FIRST before any state exemptions or credits",
+      "stackable_with": [
+        "CA-001",
+        "CA-009"
+      ],
+      "mutually_exclusive_with": [
+        "CA-EV-002"
+      ],
+      "clarifying_question": "Is this a new electric vehicle purchase, and is your modified adjusted gross income below $150,000 (single) / $225,000 (head of household) / $300,000 (married filing jointly)?",
+      "statutory_citations": [
+        "26 U.S.C. \u00a730D (Clean Vehicle Credit \u2014 new EVs)",
+        "Inflation Reduction Act of 2022, Pub. L. 117-169 \u00a713401"
+      ],
+      "confidence_base_score": 0.78,
+      "confidence_rubric_basis": "Income verification required + MSRP cap check + dealer registration requirement + battery component rules = multiple complex conditions",
+      "submission_form": "IRS Form 8936",
+      "submission_form_url": "https://www.irs.gov/forms-pubs/about-form-8936",
+      "forms_index": [
+        "IRS-8936"
+      ],
+      "metadata": {
+        "rule_version": 2,
+        "status": "approved",
+        "source_verified": true,
+        "verified_by": "DodgeTax sprint team",
+        "verified_date": "2026-02-21",
+        "last_reviewed": "2026-02-21",
+        "effective_date": "2023-01-01",
+        "sunset_date": "2032-12-31",
+        "sunset_note": "Federal IRA \u00a730D credit sunsets after 2032 per current law; California Clean Vehicle Rebate Project (CVRP) closed March 2024 \u2014 federal credit is the operative benefit",
+        "effective_date_note": null
+      },
+      "documentation_required": [
+        {
+          "name": "IRS Form 8936 (Clean Vehicle Credits) \u2014 filed with federal tax return, OR",
+          "mandatory": true,
+          "acceptable_alternatives": [],
+          "notes": null
+        },
+        {
+          "name": "IRS point-of-sale transfer election (if transferring credit to dealer)",
+          "mandatory": false,
+          "acceptable_alternatives": [],
+          "notes": "Only required if buyer elects point-of-sale transfer; alternative is IRS Form 8936 at tax time"
+        },
+        {
+          "name": "Buyer income attestation (dealer required to obtain under IRA \u2014 MAGI self-certification)",
+          "mandatory": true,
+          "acceptable_alternatives": [],
+          "notes": "Dealer required to obtain under IRA \u2014 buyer signs at point of sale"
+        },
+        {
+          "name": "Vehicle VIN for IRS eligibility lookup",
+          "mandatory": true,
+          "acceptable_alternatives": [],
+          "notes": null
+        },
+        {
+          "name": "Dealer IRS Energy Credits Online registration confirmation",
+          "mandatory": true,
+          "acceptable_alternatives": [],
+          "notes": null
+        }
+      ],
+      "eligibility_conditions": {
+        "operator": "AND",
+        "rules": [
+          {
+            "field": "vehicle.is_new",
+            "equals": true,
+            "label": "Vehicle is new (not used/pre-owned)"
+          },
+          {
+            "field": "vehicle.north_america_assembly",
+            "equals": true,
+            "label": "Vehicle assembled in North America (IRA requirement)"
+          },
+          {
+            "operator": "AND",
+            "label": "MSRP cap check \u2014 hard cutoff, no phase-out",
+            "rules": [
+              {
+                "operator": "OR",
+                "label": "Vehicle MSRP within category cap",
+                "rules": [
+                  {
+                    "operator": "AND",
+                    "label": "SUV/van/truck: MSRP \u2264 $80,000",
+                    "rules": [
+                      {
+                        "field": "vehicle.category",
+                        "in": [
+                          "suv",
+                          "van",
+                          "truck",
+                          "pickup"
+                        ],
+                        "label": "Vehicle category is SUV, van, or truck"
+                      },
+                      {
+                        "field": "vehicle.msrp",
+                        "lte": 80000,
+                        "label": "MSRP \u2264 $80,000"
+                      }
+                    ]
+                  },
+                  {
+                    "operator": "AND",
+                    "label": "Sedan/wagon/other: MSRP \u2264 $55,000",
+                    "rules": [
+                      {
+                        "field": "vehicle.category",
+                        "in": [
+                          "sedan",
+                          "wagon",
+                          "hatchback",
+                          "coupe",
+                          "other"
+                        ],
+                        "label": "Vehicle category is sedan, wagon, or other"
+                      },
+                      {
+                        "field": "vehicle.msrp",
+                        "lte": 55000,
+                        "label": "MSRP \u2264 $55,000"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "operator": "AND",
+            "label": "Income eligibility \u2014 hard cutoff, no phase-out",
+            "rules": [
+              {
+                "operator": "OR",
+                "label": "Buyer MAGI within limit for filing status",
+                "rules": [
+                  {
+                    "operator": "AND",
+                    "rules": [
+                      {
+                        "field": "buyer.filing_status",
+                        "equals": "single",
+                        "label": "Single filer"
+                      },
+                      {
+                        "field": "buyer.magi_lower_of_current_prior",
+                        "lte": 150000,
+                        "label": "MAGI \u2264 $150,000"
+                      }
+                    ]
+                  },
+                  {
+                    "operator": "AND",
+                    "rules": [
+                      {
+                        "field": "buyer.filing_status",
+                        "equals": "head_of_household",
+                        "label": "Head of household"
+                      },
+                      {
+                        "field": "buyer.magi_lower_of_current_prior",
+                        "lte": 225000,
+                        "label": "MAGI \u2264 $225,000"
+                      }
+                    ]
+                  },
+                  {
+                    "operator": "AND",
+                    "rules": [
+                      {
+                        "field": "buyer.filing_status",
+                        "in": [
+                          "married_filing_jointly",
+                          "surviving_spouse"
+                        ],
+                        "label": "MFJ or surviving spouse"
+                      },
+                      {
+                        "field": "buyer.magi_lower_of_current_prior",
+                        "lte": 300000,
+                        "label": "MAGI \u2264 $300,000"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "field": "seller.irs_energy_credits_registered",
+            "equals": true,
+            "label": "Dealer registered in IRS Energy Credits Online portal"
+          },
+          {
+            "field": "buyer.is_natural_person",
+            "equals": true,
+            "label": "Buyer is an individual (not a business entity)"
+          }
+        ],
+        "clarifying_questions": [
+          {
+            "sequence": 1,
+            "field": "vehicle.is_new",
+            "question": "Is this a new (not used or pre-owned) electric vehicle?"
+          },
+          {
+            "sequence": 2,
+            "field": "vehicle.north_america_assembly",
+            "question": "Was this vehicle assembled in North America? (Check the Monroney sticker or IRS eligible vehicle list)",
+            "condition_on": {
+              "field": "vehicle.is_new",
+              "equals": true
+            }
+          },
+          {
+            "sequence": 3,
+            "field": "buyer.filing_status",
+            "question": "What is your federal income tax filing status?",
+            "condition_on": {
+              "field": "vehicle.north_america_assembly",
+              "equals": true
+            }
+          },
+          {
+            "sequence": 4,
+            "field": "buyer.magi_lower_of_current_prior",
+            "question": "What is your modified adjusted gross income for the current or prior tax year (use the lower of the two)?",
+            "condition_on": {
+              "field": "vehicle.north_america_assembly",
+              "equals": true
+            }
+          }
+        ]
+      },
+      "ineligibility_conditions": {
+        "operator": "OR",
+        "rules": [
+          {
+            "field": "manual_review_required",
+            "label": "Vehicle MSRP exceeds cap ($80k SUV/truck/van or $55k sedan) \u2014 HARD cutoff, no phase-out"
+          },
+          {
+            "field": "manual_review_required",
+            "label": "Buyer MAGI exceeds income threshold \u2014 HARD cutoff, no phase-out"
+          },
+          {
+            "field": "manual_review_required",
+            "label": "Vehicle not assembled in North America"
+          },
+          {
+            "field": "manual_review_required",
+            "label": "Used/pre-owned vehicle (use CA-EV-002 instead)"
+          },
+          {
+            "field": "manual_review_required",
+            "label": "Buyer already claimed \u00a730D credit within 3-year lookback (for used vehicle rule \u2014 verify for new)"
+          }
+        ]
+      },
+      "calculation": {
+        "type": "capped_credit",
+        "statutory_order": 1,
+        "formula": "credit = min($7,500, federal_income_tax_liability) IF (vehicle_MSRP \u2264 MSRP_cap) AND (buyer_MAGI \u2264 income_cap)",
+        "cap": 7500.0,
+        "applies_to": "tax_amount_owed",
+        "notes": [
+          "Credit is against FEDERAL INCOME TAX \u2014 does NOT reduce California sales/use tax",
+          "California has no state EV sales tax exemption \u2014 full CA sales/use tax applies separately",
+          "MSRP cap is based on manufacturer's suggested retail price \u2014 not negotiated price",
+          "Vehicle classification (SUV vs sedan) follows IRS definition \u2014 confirm per VIN",
+          "Battery component and critical mineral requirements under IRA may reduce credit to $3,750 in certain cases \u2014 verify current IRS guidance"
+        ],
+        "example": {
+          "vehicle": "2025 Tesla Model Y (SUV classification)",
+          "msrp": 46990,
+          "msrp_cap": 80000,
+          "msrp_eligible": true,
+          "buyer_magi": 140000,
+          "filing_status": "single",
+          "income_cap": 150000,
+          "income_eligible": true,
+          "federal_credit": 7500,
+          "ca_sales_tax_still_due": true,
+          "ca_sales_tax_note": "CA use tax at local combined rate applies on full purchase price regardless of federal credit"
+        },
+        "credit_details": {
+          "max_credit": 7500,
+          "credit_amount": 7500,
+          "phase_out": null,
+          "phase_out_note": "Binary \u2014 full $7,500 or $0; no partial phase-out",
+          "nonrefundable": true,
+          "transferable_to_dealer": true,
+          "transfer_effective_date": "2024-01-01",
+          "msrp_caps": {
+            "suv_van_truck": 80000,
+            "sedan_wagon_other": 55000
+          },
+          "income_caps": {
+            "single": 150000,
+            "head_of_household": 225000,
+            "married_filing_jointly": 300000,
+            "surviving_spouse": 300000
+          },
+          "magi_lookback_rule": "Use LOWER of current year MAGI or prior year MAGI",
+          "battery_component_reduction_note": "Battery/critical mineral requirements may reduce credit to $3,750 \u2014 verify current IRS guidance per VIN"
+        }
+      },
+      "flat_amount": null
+    },
+    {
+      "id": "CA-EV-002",
+      "name": "Federal EV Tax Credit \u2014 Used Vehicle (IRA \u00a725E)",
+      "short_name": "ev_federal_used",
+      "frequency_rank": 1,
+      "frequency_note": "High frequency \u2014 used EV market growing; lower income caps than \u00a730D",
+      "category": "federal_tax_credit",
+      "calculation_type": "capped_credit",
+      "cap_amount": 4000.0,
+      "applies_to": [
+        "individual"
+      ],
+      "application_order": 1,
+      "application_order_note": "Federal exemption \u2014 applied FIRST",
+      "stackable_with": [
+        "CA-001",
+        "CA-009"
+      ],
+      "mutually_exclusive_with": [
+        "CA-EV-001"
+      ],
+      "clarifying_question": "Is this a used electric vehicle with a sale price under $25,000, and is your MAGI below $75,000 (single) / $112,500 (head of household) / $150,000 (married filing jointly)?",
+      "statutory_citations": [
+        "26 U.S.C. \u00a725E (Previously Owned Clean Vehicle Credit)",
+        "Inflation Reduction Act of 2022, Pub. L. 117-169 \u00a713402"
+      ],
+      "confidence_base_score": 0.76,
+      "confidence_rubric_basis": "Income verification + price cap + 3-year lookback + dealer registration = multiple complex conditions",
+      "submission_form": "IRS Form 8936",
+      "submission_form_url": "https://www.irs.gov/forms-pubs/about-form-8936",
+      "forms_index": [
+        "IRS-8936"
+      ],
+      "metadata": {
+        "rule_version": 2,
+        "status": "approved",
+        "source_verified": true,
+        "verified_by": "DodgeTax sprint team",
+        "verified_date": "2026-02-21",
+        "last_reviewed": "2026-02-21",
+        "effective_date": "2023-01-01",
+        "sunset_date": "2032-12-31",
+        "sunset_note": "Federal IRA \u00a725E credit sunsets after 2032 per current law",
+        "effective_date_note": null
+      },
+      "documentation_required": [
+        {
+          "name": "IRS Form 8936 (Clean Vehicle Credits) \u2014 filed with federal return, OR transfer election at point of sale",
+          "mandatory": true,
+          "acceptable_alternatives": [],
+          "notes": null
+        },
+        {
+          "name": "Buyer MAGI self-certification (dealer required to obtain)",
+          "mandatory": true,
+          "acceptable_alternatives": [],
+          "notes": "Dealer required to obtain under IRA \u2014 buyer signs at point of sale"
+        },
+        {
+          "name": "Vehicle VIN and sale price documentation",
+          "mandatory": true,
+          "acceptable_alternatives": [],
+          "notes": null
+        },
+        {
+          "name": "Dealer IRS Energy Credits Online registration confirmation",
+          "mandatory": true,
+          "acceptable_alternatives": [],
+          "notes": null
+        },
+        {
+          "name": "Buyer attestation of no \u00a725E claim in prior 3 years",
+          "mandatory": true,
+          "acceptable_alternatives": [],
+          "notes": null
+        }
+      ],
+      "eligibility_conditions": {
+        "operator": "AND",
+        "rules": [
+          {
+            "field": "vehicle.is_new",
+            "equals": false,
+            "label": "Vehicle is used/pre-owned (not new)"
+          },
+          {
+            "field": "vehicle.sale_price",
+            "lte": 25000,
+            "label": "Sale price \u2264 $25,000 \u2014 hard cutoff"
+          },
+          {
+            "field": "vehicle.model_year_age_from_sale",
+            "gte": 2,
+            "label": "Vehicle model year is at least 2 years before sale year"
+          },
+          {
+            "field": "seller.is_licensed_dealer",
+            "equals": true,
+            "label": "Purchased from licensed dealer (not private party)"
+          },
+          {
+            "field": "seller.irs_energy_credits_registered",
+            "equals": true,
+            "label": "Dealer registered in IRS Energy Credits Online"
+          },
+          {
+            "field": "buyer.section_25e_claimed_in_prior_3_years",
+            "equals": false,
+            "label": "Buyer has not claimed \u00a725E credit in prior 3 calendar years"
+          },
+          {
+            "field": "buyer.is_natural_person",
+            "equals": true,
+            "label": "Buyer is an individual (not a business entity)"
+          },
+          {
+            "operator": "OR",
+            "label": "Income eligibility \u2014 hard cutoff, no phase-out",
+            "rules": [
+              {
+                "operator": "AND",
+                "rules": [
+                  {
+                    "field": "buyer.filing_status",
+                    "equals": "single",
+                    "label": "Single filer"
+                  },
+                  {
+                    "field": "buyer.magi_lower_of_current_prior",
+                    "lte": 75000,
+                    "label": "MAGI \u2264 $75,000"
+                  }
+                ]
+              },
+              {
+                "operator": "AND",
+                "rules": [
+                  {
+                    "field": "buyer.filing_status",
+                    "equals": "head_of_household",
+                    "label": "Head of household"
+                  },
+                  {
+                    "field": "buyer.magi_lower_of_current_prior",
+                    "lte": 112500,
+                    "label": "MAGI \u2264 $112,500"
+                  }
+                ]
+              },
+              {
+                "operator": "AND",
+                "rules": [
+                  {
+                    "field": "buyer.filing_status",
+                    "in": [
+                      "married_filing_jointly",
+                      "surviving_spouse"
+                    ],
+                    "label": "MFJ or surviving spouse"
+                  },
+                  {
+                    "field": "buyer.magi_lower_of_current_prior",
+                    "lte": 150000,
+                    "label": "MAGI \u2264 $150,000"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "clarifying_questions": [
+          {
+            "sequence": 1,
+            "field": "vehicle.is_new",
+            "question": "Is this a used (pre-owned) electric vehicle?"
+          },
+          {
+            "sequence": 2,
+            "field": "vehicle.sale_price",
+            "question": "What is the sale price of the vehicle? (Must be $25,000 or less)",
+            "condition_on": {
+              "field": "vehicle.is_new",
+              "equals": false
+            }
+          },
+          {
+            "sequence": 3,
+            "field": "buyer.filing_status",
+            "question": "What is your federal income tax filing status?"
+          },
+          {
+            "sequence": 4,
+            "field": "buyer.magi_lower_of_current_prior",
+            "question": "What is your MAGI for current or prior year (use the lower value)?"
+          },
+          {
+            "sequence": 5,
+            "field": "buyer.section_25e_claimed_in_prior_3_years",
+            "question": "Have you claimed the used clean vehicle tax credit (\u00a725E) at any point in the past 3 calendar years?"
+          }
+        ]
+      },
+      "ineligibility_conditions": {
+        "operator": "OR",
+        "rules": [
+          {
+            "field": "manual_review_required",
+            "label": "Sale price exceeds $25,000 \u2014 HARD cutoff"
+          },
+          {
+            "field": "manual_review_required",
+            "label": "Buyer MAGI exceeds income cap \u2014 HARD cutoff, no phase-out"
+          },
+          {
+            "field": "manual_review_required",
+            "label": "Private party sale (dealer-only requirement)"
+          },
+          {
+            "field": "manual_review_required",
+            "label": "Buyer claimed \u00a725E in prior 3 years"
+          },
+          {
+            "field": "manual_review_required",
+            "label": "Model year within 1 year of sale year"
+          }
+        ]
+      },
+      "calculation": {
+        "type": "capped_credit",
+        "statutory_order": 1,
+        "formula": "credit = min($4,000, 30% * sale_price, federal_income_tax_liability) IF (sale_price \u2264 $25,000) AND (buyer_MAGI \u2264 income_cap)",
+        "cap": 4000.0,
+        "applies_to": "tax_amount_owed",
+        "notes": [
+          "Credit is against FEDERAL INCOME TAX only \u2014 does not reduce CA sales/use tax",
+          "30% of sale price formula \u2014 unlike \u00a730D flat $7,500",
+          "Dealer must register with IRS Energy Credits Online for point-of-sale transfer"
+        ],
+        "example": {
+          "sale_price": 22000,
+          "credit_at_30pct": 6600,
+          "credit_capped_at": 4000,
+          "federal_credit": 4000,
+          "buyer_magi": 70000,
+          "income_eligible": true
+        },
+        "credit_details": {
+          "max_credit": 4000,
+          "credit_rate": 0.3,
+          "credit_formula": "min($4,000, 30% * sale_price, federal_income_tax_liability)",
+          "price_cap": 25000,
+          "phase_out": null,
+          "phase_out_note": "Binary \u2014 cliff at $25,000 sale price; no partial phase-out",
+          "nonrefundable": true,
+          "transferable_to_dealer": true,
+          "transfer_effective_date": "2024-01-01",
+          "income_caps": {
+            "single": 75000,
+            "head_of_household": 112500,
+            "married_filing_jointly": 150000
+          },
+          "magi_lookback_rule": "Use LOWER of current year MAGI or prior year MAGI"
+        }
+      },
+      "flat_amount": null
+    },
+    {
+      "id": "CA-007",
+      "name": "Government Purchaser Exemption",
+      "short_name": "government_purchaser",
+      "frequency_rank": 6,
+      "category": "full_exemption_entity_based",
+      "calculation_type": "zero_rate",
+      "cap_amount": null,
+      "applies_to": [
+        "fleet"
+      ],
+      "application_order": 1,
+      "application_order_note": "Federal government = constitutional exemption (order 1); state/local = statutory (order 2)",
+      "stackable_with": [],
+      "mutually_exclusive_with": [],
+      "clarifying_question": "Is this purchase being made by a federal, California state, or California local government entity \u2014 in the entity's name \u2014 for official governmental use?",
+      "statutory_citations": [
+        "Cal. Rev. & Tax. Code \u00a76381 (federal)",
+        "Cal. Rev. & Tax. Code \u00a76353 (state/local)"
+      ],
+      "regulation_citations": [
+        "Cal. Code Regs. tit. 18, \u00a71614"
+      ],
+      "confidence_base_score": 0.92,
+      "confidence_rubric_basis": "Statutory/constitutional, no income test, one document (government PO)",
+      "submission_form": "CA DMV REG 343",
+      "submission_form_url": "https://www.dmv.ca.gov/portal/uploads/2020/06/reg343.pdf",
+      "forms_index": [
+        "REG-343"
+      ],
+      "metadata": {
+        "rule_version": 2,
+        "status": "approved",
+        "source_verified": true,
+        "verified_by": "DodgeTax sprint team",
+        "verified_date": "2026-02-21",
+        "last_reviewed": "2026-02-21",
+        "effective_date": "1993-01-01",
+        "sunset_date": null,
+        "sunset_note": null,
+        "effective_date_note": null
+      },
+      "documentation_required": [
+        {
+          "name": "Government purchase order or contract in entity's name",
+          "mandatory": true,
+          "acceptable_alternatives": [],
+          "notes": null
+        },
+        {
+          "name": "Government payment method",
+          "mandatory": true,
+          "acceptable_alternatives": [],
+          "notes": null
+        },
+        {
+          "name": "Vehicle registration in government entity's name",
+          "mandatory": true,
+          "acceptable_alternatives": [],
+          "notes": null
+        }
+      ],
+      "eligibility_conditions": {
+        "operator": "AND",
+        "rules": [
+          {
+            "field": "buyer.entity_type",
+            "in": [
+              "federal_government",
+              "ca_state_government",
+              "ca_local_government",
+              "ca_school_district",
+              "ca_political_subdivision"
+            ],
+            "label": "Qualifying government entity"
+          },
+          {
+            "field": "transaction.purchaser_is_entity",
+            "equals": true,
+            "label": "Vehicle purchased in government entity's name"
+          },
+          {
+            "field": "vehicle.use_type",
+            "equals": "official_government",
+            "label": "Official governmental use"
+          },
+          {
+            "field": "transaction.payment_method",
+            "in": [
+              "government_check",
+              "government_warrant",
+              "government_purchase_order"
+            ],
+            "label": "Payment directly by government entity"
+          }
+        ],
+        "clarifying_questions": [
+          {
+            "sequence": 1,
+            "field": "buyer.entity_type",
+            "question": "Is this purchase being made by a US federal, California state, or California local government entity?"
+          }
+        ]
+      },
+      "ineligibility_conditions": {
+        "operator": "OR",
+        "rules": [
+          {
+            "field": "manual_review_required",
+            "label": "Government employee personal purchase even if reimbursed"
+          },
+          {
+            "field": "manual_review_required",
+            "label": "Government contractor acting independently"
+          }
+        ]
+      },
+      "calculation": {
+        "type": "zero_rate",
+        "statutory_order": 1,
+        "formula": "California sales/use tax = $0",
+        "cap": null,
+        "applies_to": "full_tax_amount",
+        "notes": [],
+        "example": null
+      },
+      "flat_amount": null
+    },
+    {
+      "id": "CA-002",
+      "name": "Family Transfer Exemption (Immediate Family)",
+      "short_name": "family_transfer",
+      "frequency_rank": 4,
+      "frequency_note": "Moderate frequency \u2014 common in family vehicle transfers",
+      "category": "full_exemption_entity_based",
+      "calculation_type": "zero_rate",
+      "cap_amount": null,
+      "applies_to": [
+        "individual"
+      ],
+      "application_order": 2,
+      "application_order_note": "State statutory exemption",
+      "stackable_with": [],
+      "mutually_exclusive_with": [
+        "CA-001",
+        "CA-003"
+      ],
+      "clarifying_question": "Is this a gift (no money exchanged) between spouses, domestic partners, parent/child, grandparent/grandchild, or siblings?",
+      "statutory_citations": [
+        "Cal. Rev. & Tax. Code \u00a76285"
+      ],
+      "regulation_citations": [
+        "CDTFA Publication 52"
+      ],
+      "confidence_base_score": 0.88,
+      "confidence_rubric_basis": "State statutory, no income test, one document (REG 256) + possible relationship proof",
+      "submission_form": "CA DMV REG 256",
+      "submission_form_url": "https://www.dmv.ca.gov/portal/uploads/2020/06/reg256.pdf",
+      "forms_index": [
+        "REG-256"
+      ],
+      "metadata": {
+        "rule_version": 2,
+        "status": "approved",
+        "source_verified": true,
+        "verified_by": "DodgeTax sprint team",
+        "verified_date": "2026-02-21",
+        "last_reviewed": "2026-02-21",
+        "effective_date": "2021-01-01",
+        "sunset_date": null,
+        "sunset_note": null,
+        "effective_date_note": "Siblings added as qualifying relatives effective Jan 1, 2021 (AB 85)"
+      },
+      "documentation_required": [
+        {
+          "name": "Statement of Facts (REG 256) \u2014 Section G (Use Tax Exemption) completed",
+          "mandatory": true,
+          "acceptable_alternatives": [],
+          "notes": null
+        },
+        {
+          "name": "Vehicle title showing prior family member ownership",
+          "mandatory": true,
+          "acceptable_alternatives": [],
+          "notes": null
+        },
+        {
+          "name": "Proof of qualifying relationship (birth/marriage certificate) \u2014 may be requested",
+          "mandatory": false,
+          "acceptable_alternatives": [],
+          "notes": "May be requested"
+        }
+      ],
+      "eligibility_conditions": {
+        "operator": "AND",
+        "rules": [
+          {
+            "field": "buyer.relationship_to_seller",
+            "in": [
+              "spouse",
+              "domestic_partner",
+              "parent",
+              "child",
+              "grandparent",
+              "grandchild",
+              "sibling"
+            ],
+            "label": "Qualifying family relationship (AB 85 \u2014 siblings added 2021)"
+          },
+          {
+            "field": "transaction.monetary_consideration",
+            "equals": 0,
+            "label": "No monetary consideration exchanged"
+          },
+          {
+            "field": "buyer.is_natural_person",
+            "equals": true,
+            "label": "Both parties are individuals (not entities)"
+          }
+        ],
+        "clarifying_questions": [
+          {
+            "sequence": 1,
+            "field": "buyer.relationship_to_seller",
+            "question": "What is your relationship to the person giving you the vehicle? (Spouse, domestic partner, parent, child, grandparent, grandchild, or sibling)"
+          },
+          {
+            "sequence": 2,
+            "field": "transaction.monetary_consideration",
+            "question": "Is any money or other compensation being exchanged as part of this transfer?"
+          }
+        ]
+      },
+      "ineligibility_conditions": {
+        "operator": "OR",
+        "rules": [
+          {
+            "field": "manual_review_required",
+            "label": "Any monetary consideration"
+          },
+          {
+            "field": "manual_review_required",
+            "label": "Non-qualifying relatives (aunts, uncles, in-laws, cousins)"
+          },
+          {
+            "field": "manual_review_required",
+            "label": "Entity-to-individual or individual-to-entity transfers"
+          }
+        ]
+      },
+      "calculation": {
+        "type": "zero_rate",
+        "statutory_order": 2,
+        "formula": "California use tax = $0",
+        "cap": null,
+        "applies_to": "full_tax_amount",
+        "notes": [],
+        "example": null
+      },
+      "flat_amount": null
+    },
+    {
+      "id": "CA-003",
+      "name": "Interstate / Out-of-State Delivery Exemption",
+      "short_name": "out_of_state_delivery",
+      "frequency_rank": 5,
+      "frequency_note": "Relevant for Ekho multi-state marketplace and dealer-to-consumer transactions",
+      "category": "full_exemption_intent_based",
+      "calculation_type": "zero_rate",
+      "cap_amount": null,
+      "applies_to": [
+        "individual",
+        "dealer",
+        "fleet"
+      ],
+      "application_order": 2,
+      "application_order_note": "State statutory",
+      "stackable_with": [
+        "CA-009"
+      ],
+      "mutually_exclusive_with": [
+        "CA-002"
+      ],
+      "clarifying_question": "Will this vehicle be delivered to the buyer outside California, or will the buyer remove it from California within 90 days for permanent out-of-state use?",
+      "statutory_citations": [
+        "Cal. Rev. & Tax. Code \u00a76388",
+        "Cal. Rev. & Tax. Code \u00a76201"
+      ],
+      "regulation_citations": [
+        "Cal. Code Regs. tit. 18, \u00a71620"
+      ],
+      "confidence_base_score": 0.84,
+      "confidence_rubric_basis": "State statutory, no income test, multiple delivery/use documentation required",
+      "submission_form": "CA CDTFA-106",
+      "submission_form_url": "https://www.cdtfa.ca.gov/formspubs/cdtfa106.pdf",
+      "forms_index": [
+        "CDTFA-106"
+      ],
+      "metadata": {
+        "rule_version": 2,
+        "status": "approved",
+        "source_verified": true,
+        "verified_by": "DodgeTax sprint team",
+        "verified_date": "2026-02-21",
+        "last_reviewed": "2026-02-21",
+        "effective_date": "1993-01-01",
+        "sunset_date": null,
+        "sunset_note": null,
+        "effective_date_note": null
+      },
+      "documentation_required": [
+        {
+          "name": "CDTFA-106 (Vehicle/Vessel Use Tax Clearance Request) if required by DMV",
+          "mandatory": true,
+          "acceptable_alternatives": [],
+          "notes": null
+        },
+        {
+          "name": "Out-of-state title or registration documents",
+          "mandatory": true,
+          "acceptable_alternatives": [],
+          "notes": null
+        },
+        {
+          "name": "Delivery documentation showing vehicle left California",
+          "mandatory": true,
+          "acceptable_alternatives": [],
+          "notes": null
+        },
+        {
+          "name": "Sales contract showing out-of-state delivery address",
+          "mandatory": true,
+          "acceptable_alternatives": [],
+          "notes": null
+        }
+      ],
+      "eligibility_conditions": {
+        "operator": "AND",
+        "rules": [
+          {
+            "operator": "OR",
+            "label": "Vehicle delivered or removed outside California",
+            "rules": [
+              {
+                "field": "vehicle.delivery_state",
+                "not_equals": "CA",
+                "label": "Vehicle delivered outside California"
+              },
+              {
+                "field": "vehicle.removed_from_ca_within_days",
+                "lte": 90,
+                "label": "Buyer removes vehicle from CA within 90 days for permanent out-of-state use"
+              }
+            ]
+          },
+          {
+            "field": "vehicle.ca_registration_required",
+            "equals": false,
+            "label": "Vehicle not registered or required to be registered in CA"
+          }
+        ],
+        "clarifying_questions": [
+          {
+            "sequence": 1,
+            "field": "vehicle.delivery_state",
+            "question": "Will this vehicle be delivered to you outside California, or will you be removing it from California within 90 days for permanent out-of-state use?"
+          },
+          {
+            "sequence": 2,
+            "field": "vehicle.ca_registration_required",
+            "question": "Will this vehicle be registered in California?"
+          }
+        ]
+      },
+      "ineligibility_conditions": {
+        "operator": "OR",
+        "rules": [
+          {
+            "field": "manual_review_required",
+            "label": "Vehicle registered or primarily used in California"
+          },
+          {
+            "field": "manual_review_required",
+            "label": "Vehicle returns to CA for use within 12 months"
+          }
+        ]
+      },
+      "calculation": {
+        "type": "zero_rate",
+        "statutory_order": 2,
+        "formula": "California sales/use tax = $0",
+        "cap": null,
+        "applies_to": "full_tax_amount",
+        "notes": [
+          "Credit for legally paid destination-state tax if applicable; clawback if returned to CA use within 12 months"
+        ],
+        "example": null
+      },
+      "flat_amount": null
+    },
+    {
+      "id": "CA-006",
+      "name": "Dealer Resale Exemption",
+      "short_name": "dealer_resale",
+      "frequency_rank": 5,
+      "frequency_note": "High volume for Ekho dealer-to-consumer and marketplace models",
+      "category": "full_exemption_intent_based",
+      "calculation_type": "zero_rate",
+      "cap_amount": null,
+      "applies_to": [
+        "dealer"
+      ],
+      "application_order": 2,
+      "stackable_with": [],
+      "mutually_exclusive_with": [],
+      "clarifying_question": "Is the purchaser a licensed California vehicle dealer buying this vehicle for resale in the ordinary course of business?",
+      "statutory_citations": [
+        "Cal. Rev. & Tax. Code \u00a76007",
+        "Cal. Rev. & Tax. Code \u00a76092"
+      ],
+      "regulation_citations": [
+        "Cal. Code Regs. tit. 18, \u00a71668"
+      ],
+      "confidence_base_score": 0.95,
+      "confidence_rubric_basis": "Statutory, no income test, one document (resale certificate)",
+      "submission_form": "CA CDTFA-230",
+      "submission_form_url": "https://www.cdtfa.ca.gov/formspubs/cdtfa230.pdf",
+      "forms_index": [
+        "CDTFA-230"
+      ],
+      "metadata": {
+        "rule_version": 2,
+        "status": "approved",
+        "source_verified": true,
+        "verified_by": "DodgeTax sprint team",
+        "verified_date": "2026-02-21",
+        "last_reviewed": "2026-02-21",
+        "effective_date": "1993-01-01",
+        "sunset_date": null,
+        "sunset_note": null,
+        "effective_date_note": null
+      },
+      "documentation_required": [
+        {
+          "name": "CDTFA-230 (General Resale Certificate) OR California Dealer License Number on invoice",
+          "mandatory": true,
+          "acceptable_alternatives": [],
+          "notes": null
+        },
+        {
+          "name": "Seller retains for 4 years",
+          "mandatory": true,
+          "acceptable_alternatives": [],
+          "notes": null
+        }
+      ],
+      "eligibility_conditions": {
+        "operator": "AND",
+        "rules": [
+          {
+            "field": "buyer.is_licensed_ca_dealer",
+            "equals": true,
+            "label": "Buyer is a licensed California vehicle dealer"
+          },
+          {
+            "field": "vehicle.intended_use",
+            "equals": "resale",
+            "label": "Vehicle purchased for resale in ordinary course of business"
+          },
+          {
+            "field": "buyer.resale_certificate_provided",
+            "equals": true,
+            "label": "Valid CDTFA-230 resale certificate or CA dealer license number provided"
+          }
+        ],
+        "clarifying_questions": [
+          {
+            "sequence": 1,
+            "field": "buyer.is_licensed_ca_dealer",
+            "question": "Is the purchasing party a licensed California vehicle dealer buying this vehicle for resale?"
+          }
+        ]
+      },
+      "ineligibility_conditions": {
+        "operator": "OR",
+        "rules": [
+          {
+            "field": "manual_review_required",
+            "label": "Dealer purchases for demo, loaner, or internal use"
+          },
+          {
+            "field": "manual_review_required",
+            "label": "Purchaser not a licensed dealer"
+          }
+        ]
+      },
+      "calculation": {
+        "type": "zero_rate",
+        "statutory_order": 2,
+        "formula": "California sales tax = $0 at acquisition; tax collected on ultimate retail sale",
+        "cap": null,
+        "applies_to": "full_tax_amount",
+        "notes": [],
+        "example": null
+      },
+      "flat_amount": null
+    },
+    {
+      "id": "CA-008",
+      "name": "Nonprofit Organization Exemption (Narrow \u2014 Verify CDTFA)",
+      "short_name": "nonprofit_purchaser",
+      "frequency_rank": 6,
+      "frequency_note": "Moderate frequency but high error rate \u2014 many nonprofits incorrectly assume exempt",
+      "category": "full_exemption_entity_based",
+      "calculation_type": "zero_rate",
+      "cap_amount": null,
+      "applies_to": [
+        "nonprofit"
+      ],
+      "application_order": 2,
+      "stackable_with": [],
+      "mutually_exclusive_with": [],
+      "clarifying_question": "Does this organization hold a CDTFA-approved exemption (not just IRS 501(c)(3) status), and is the vehicle used exclusively for the organization's qualifying exempt purpose?",
+      "statutory_citations": [
+        "Cal. Rev. & Tax. Code \u00a76375"
+      ],
+      "regulation_citations": [
+        "CDTFA Publication 18 (Nonprofit Organizations)"
+      ],
+      "confidence_base_score": 0.72,
+      "confidence_rubric_basis": "Requires CDTFA-specific approval beyond IRS 501(c)(3), complex multi-condition eligibility, high error rate",
+      "submission_form": "CA CDTFA-230",
+      "submission_form_url": "https://www.cdtfa.ca.gov/formspubs/cdtfa230.pdf",
+      "forms_index": [
+        "CDTFA-230",
+        "REG-343"
+      ],
+      "metadata": {
+        "rule_version": 2,
+        "status": "approved",
+        "source_verified": true,
+        "verified_by": "DodgeTax sprint team",
+        "verified_date": "2026-02-21",
+        "last_reviewed": "2026-02-21",
+        "effective_date": "1993-01-01",
+        "sunset_date": null,
+        "sunset_note": null,
+        "effective_date_note": null
+      },
+      "documentation_required": [
+        {
+          "name": "CDTFA exemption determination letter confirming qualifying status",
+          "mandatory": true,
+          "acceptable_alternatives": [],
+          "notes": null
+        },
+        {
+          "name": "IRS 501(c)(3) determination letter",
+          "mandatory": true,
+          "acceptable_alternatives": [],
+          "notes": null
+        },
+        {
+          "name": "Documentation of vehicle's exclusive exempt use",
+          "mandatory": true,
+          "acceptable_alternatives": [],
+          "notes": null
+        },
+        {
+          "name": "Purchase order in organization's legal name",
+          "mandatory": true,
+          "acceptable_alternatives": [],
+          "notes": null
+        }
+      ],
+      "eligibility_conditions": {
+        "operator": "AND",
+        "rules": [
+          {
+            "field": "buyer.cdtfa_exemption_approved",
+            "equals": true,
+            "label": "Organization holds CDTFA-approved exemption (NOT just IRS 501(c)(3))"
+          },
+          {
+            "field": "transaction.purchaser_is_entity",
+            "equals": true,
+            "label": "Vehicle purchased in organization's legal name"
+          },
+          {
+            "field": "vehicle.use_type",
+            "equals": "exclusive_exempt_purpose",
+            "label": "Vehicle used exclusively for qualifying exempt purpose"
+          }
+        ],
+        "risk_flags": [
+          "California nonprofit vehicle exemption significantly narrower than most states",
+          "IRS 501(c)(3) status alone is INSUFFICIENT \u2014 CDTFA approval required separately",
+          "Verify CDTFA qualification individually \u2014 do not assume exempt"
+        ],
+        "clarifying_questions": [
+          {
+            "sequence": 1,
+            "field": "buyer.cdtfa_exemption_approved",
+            "question": "Does your organization have a CDTFA-issued exemption determination (not just IRS 501(c)(3) status)?"
+          },
+          {
+            "sequence": 2,
+            "field": "vehicle.use_type",
+            "question": "Will the vehicle be used exclusively for the organization's qualifying exempt purpose?",
+            "condition_on": {
+              "field": "buyer.cdtfa_exemption_approved",
+              "equals": true
+            }
+          }
+        ]
+      },
+      "ineligibility_conditions": {
+        "operator": "OR",
+        "rules": [
+          {
+            "field": "manual_review_required",
+            "label": "General 501(c)(3) status alone does NOT create California vehicle sales/use tax exemption"
+          },
+          {
+            "field": "manual_review_required",
+            "label": "Mixed-use vehicles"
+          },
+          {
+            "field": "manual_review_required",
+            "label": "Employee personal use"
+          }
+        ]
+      },
+      "calculation": {
+        "type": "zero_rate",
+        "statutory_order": 2,
+        "formula": "California sales/use tax = $0 if CDTFA-approved; FULL TAX if not approved",
+        "cap": null,
+        "applies_to": "full_tax_amount",
+        "notes": [
+          "CAUTION: California nonprofit exemption is significantly narrower than most states \u2014 verify CDTFA status before applying"
+        ],
+        "example": null
+      },
+      "flat_amount": null
+    },
+    {
+      "id": "CA-004",
+      "name": "Inheritance / Estate Transfer",
+      "short_name": "inheritance_transfer",
+      "frequency_rank": 7,
+      "category": "full_exemption_entity_based",
+      "calculation_type": "zero_rate",
+      "cap_amount": null,
+      "applies_to": [
+        "individual"
+      ],
+      "application_order": 2,
+      "stackable_with": [],
+      "mutually_exclusive_with": [
+        "CA-001"
+      ],
+      "clarifying_question": "Is this vehicle being transferred to an heir or beneficiary through probate, a trust, or intestate succession with no purchase price paid?",
+      "statutory_citations": [
+        "Cal. Rev. & Tax. Code \u00a76285"
+      ],
+      "regulation_citations": [
+        "CDTFA Publication 52"
+      ],
+      "confidence_base_score": 0.87,
+      "confidence_rubric_basis": "State statutory, no income test, multiple estate documents required",
+      "submission_form": "CA DMV REG 256",
+      "submission_form_url": "https://www.dmv.ca.gov/portal/uploads/2020/06/reg256.pdf",
+      "forms_index": [
+        "REG-256"
+      ],
+      "metadata": {
+        "rule_version": 2,
+        "status": "approved",
+        "source_verified": true,
+        "verified_by": "DodgeTax sprint team",
+        "verified_date": "2026-02-21",
+        "last_reviewed": "2026-02-21",
+        "effective_date": "1993-01-01",
+        "sunset_date": null,
+        "sunset_note": null,
+        "effective_date_note": null
+      },
+      "documentation_required": [
+        {
+          "name": "Statement of Facts (REG 256) \u2014 Section G",
+          "mandatory": true,
+          "acceptable_alternatives": [],
+          "notes": null
+        },
+        {
+          "name": "Copy of will, trust document, or probate court order",
+          "mandatory": true,
+          "acceptable_alternatives": [],
+          "notes": null
+        },
+        {
+          "name": "Death certificate of prior owner",
+          "mandatory": true,
+          "acceptable_alternatives": [],
+          "notes": null
+        },
+        {
+          "name": "Letters testamentary or letters of administration (if probate)",
+          "mandatory": true,
+          "acceptable_alternatives": [],
+          "notes": null
+        }
+      ],
+      "eligibility_conditions": {
+        "operator": "AND",
+        "rules": [
+          {
+            "field": "transaction.type",
+            "in": [
+              "inheritance",
+              "estate_distribution",
+              "trust_distribution",
+              "intestate_succession"
+            ],
+            "label": "Transfer through probate, trust, or intestate succession"
+          },
+          {
+            "field": "transaction.monetary_consideration",
+            "equals": 0,
+            "label": "No monetary consideration paid by recipient"
+          },
+          {
+            "field": "transaction.has_legal_instrument",
+            "equals": true,
+            "label": "Transfer pursuant to will, court order, or trust instrument"
+          }
+        ],
+        "clarifying_questions": [
+          {
+            "sequence": 1,
+            "field": "transaction.type",
+            "question": "Is this vehicle being transferred to you through an estate, trust, or as an inheritance \u2014 with no purchase price?"
+          }
+        ]
+      },
+      "ineligibility_conditions": {
+        "operator": "OR",
+        "rules": [
+          {
+            "field": "manual_review_required",
+            "label": "Heir purchasing vehicle from estate at FMV (taxable sale)"
+          },
+          {
+            "field": "manual_review_required",
+            "label": "Sale by estate to unrelated third party"
+          }
+        ]
+      },
+      "calculation": {
+        "type": "zero_rate",
+        "statutory_order": 2,
+        "formula": "California use tax = $0",
+        "cap": null,
+        "applies_to": "full_tax_amount",
+        "notes": [],
+        "example": null
+      },
+      "flat_amount": null
+    },
+    {
+      "id": "CA-005",
+      "name": "Divorce / Court-Ordered Transfer",
+      "short_name": "divorce_transfer",
+      "frequency_rank": 7,
+      "category": "full_exemption_entity_based",
+      "calculation_type": "zero_rate",
+      "cap_amount": null,
+      "applies_to": [
+        "individual"
+      ],
+      "application_order": 2,
+      "stackable_with": [],
+      "mutually_exclusive_with": [
+        "CA-001"
+      ],
+      "clarifying_question": "Is this vehicle being transferred pursuant to a court order in a divorce or dissolution proceeding with no additional consideration paid?",
+      "statutory_citations": [
+        "Cal. Rev. & Tax. Code \u00a76285"
+      ],
+      "regulation_citations": [
+        "CDTFA Publication 52"
+      ],
+      "confidence_base_score": 0.87,
+      "confidence_rubric_basis": "State statutory, no income test, court order documentation required",
+      "submission_form": "CA DMV REG 256",
+      "submission_form_url": "https://www.dmv.ca.gov/portal/uploads/2020/06/reg256.pdf",
+      "forms_index": [
+        "REG-256"
+      ],
+      "metadata": {
+        "rule_version": 2,
+        "status": "approved",
+        "source_verified": true,
+        "verified_by": "DodgeTax sprint team",
+        "verified_date": "2026-02-21",
+        "last_reviewed": "2026-02-21",
+        "effective_date": "1993-01-01",
+        "sunset_date": null,
+        "sunset_note": null,
+        "effective_date_note": null
+      },
+      "documentation_required": [
+        {
+          "name": "Statement of Facts (REG 256) \u2014 Section G",
+          "mandatory": true,
+          "acceptable_alternatives": [],
+          "notes": null
+        },
+        {
+          "name": "Certified copy of court order or divorce decree specifying vehicle transfer",
+          "mandatory": true,
+          "acceptable_alternatives": [],
+          "notes": null
+        },
+        {
+          "name": "Prior title showing marital ownership",
+          "mandatory": true,
+          "acceptable_alternatives": [],
+          "notes": null
+        }
+      ],
+      "eligibility_conditions": {
+        "operator": "AND",
+        "rules": [
+          {
+            "field": "transaction.type",
+            "in": [
+              "divorce",
+              "legal_separation",
+              "dissolution_of_marriage"
+            ],
+            "label": "Transfer pursuant to divorce, legal separation, or dissolution"
+          },
+          {
+            "field": "transaction.court_ordered",
+            "equals": true,
+            "label": "Transfer pursuant to court order"
+          },
+          {
+            "field": "transaction.monetary_consideration",
+            "equals": 0,
+            "label": "No additional monetary consideration beyond court-ordered division"
+          }
+        ],
+        "clarifying_questions": [
+          {
+            "sequence": 1,
+            "field": "transaction.court_ordered",
+            "question": "Is this vehicle being transferred to you as part of a court-ordered divorce or dissolution proceeding?"
+          }
+        ]
+      },
+      "ineligibility_conditions": {
+        "operator": "OR",
+        "rules": [
+          {
+            "field": "manual_review_required",
+            "label": "Voluntary sale between divorcing spouses at agreed price"
+          },
+          {
+            "field": "manual_review_required",
+            "label": "Transfer to third party as part of settlement"
+          }
+        ]
+      },
+      "calculation": {
+        "type": "zero_rate",
+        "statutory_order": 2,
+        "formula": "California use tax = $0",
+        "cap": null,
+        "applies_to": "full_tax_amount",
+        "notes": [],
+        "example": null
+      },
+      "flat_amount": null
+    },
+    {
+      "id": "CA-001",
+      "name": "Trade-In Credit (Vehicle)",
+      "short_name": "trade_in",
+      "frequency_rank": 2,
+      "frequency_note": "High volume \u2014 present in most dealer transactions",
+      "category": "tax_base_reduction",
+      "calculation_type": "percentage",
+      "cap_amount": null,
+      "applies_to": [
+        "individual",
+        "dealer",
+        "fleet"
+      ],
+      "application_order": 3,
+      "application_order_note": "Credit \u2014 applied after federal exemptions and state statutory exemptions",
+      "stackable_with": [
+        "CA-EV-001",
+        "CA-EV-002",
+        "CA-009"
+      ],
+      "mutually_exclusive_with": [],
+      "clarifying_question": "Is a motor vehicle being traded in as part of this same transaction to the selling dealer?",
+      "statutory_citations": [
+        "Cal. Rev. & Tax. Code \u00a76012.5"
+      ],
+      "regulation_citations": [
+        "Cal. Code Regs. tit. 18, \u00a71654"
+      ],
+      "confidence_base_score": 0.93,
+      "confidence_rubric_basis": "State statutory, no income test, one document",
+      "submission_form": "CA DMV REG 343",
+      "submission_form_url": "https://www.dmv.ca.gov/portal/uploads/2020/06/reg343.pdf",
+      "forms_index": [
+        "REG-343",
+        "REG-51"
+      ],
+      "metadata": {
+        "rule_version": 2,
+        "status": "approved",
+        "source_verified": true,
+        "verified_by": "DodgeTax sprint team",
+        "verified_date": "2026-02-21",
+        "last_reviewed": "2026-02-21",
+        "effective_date": "1993-01-01",
+        "sunset_date": null,
+        "sunset_note": null,
+        "effective_date_note": null
+      },
+      "documentation_required": [
+        {
+          "name": "DMV REG 343 (Vehicle/Vessel Transfer and Reassignment) showing trade-in",
+          "mandatory": true,
+          "acceptable_alternatives": [],
+          "notes": null
+        },
+        {
+          "name": "Dealer invoice or sales contract showing trade-in credit amount",
+          "mandatory": true,
+          "acceptable_alternatives": [],
+          "notes": null
+        },
+        {
+          "name": "California Certificate of Title for trade-in vehicle",
+          "mandatory": true,
+          "acceptable_alternatives": [],
+          "notes": null
+        }
+      ],
+      "eligibility_conditions": {
+        "operator": "AND",
+        "rules": [
+          {
+            "field": "trade_in.is_motor_vehicle",
+            "equals": true,
+            "label": "Trade-in is a motor vehicle"
+          },
+          {
+            "field": "trade_in.same_transaction",
+            "equals": true,
+            "label": "Trade-in occurs in same transaction"
+          },
+          {
+            "field": "trade_in.transfers_to_seller",
+            "equals": true,
+            "label": "Trade-in vehicle transfers to selling dealer"
+          },
+          {
+            "field": "trade_in.ca_dmv_registerable",
+            "equals": true,
+            "label": "Both vehicles subject to California DMV registration"
+          }
+        ],
+        "clarifying_questions": [
+          {
+            "sequence": 1,
+            "field": "trade_in.is_motor_vehicle",
+            "question": "Is a motor vehicle being traded in as part of this transaction?"
+          },
+          {
+            "sequence": 2,
+            "field": "trade_in.same_transaction",
+            "question": "Is the trade-in part of this same transaction (not a separate sale)?"
+          }
+        ]
+      },
+      "ineligibility_conditions": {
+        "operator": "OR",
+        "rules": [
+          {
+            "field": "manual_review_required",
+            "label": "Trade-in of non-vehicle property"
+          },
+          {
+            "field": "manual_review_required",
+            "label": "Trade-in in a separate transaction"
+          },
+          {
+            "field": "manual_review_required",
+            "label": "Trade-in going to a third-party dealer"
+          }
+        ]
+      },
+      "calculation": {
+        "type": "percentage",
+        "statutory_order": 3,
+        "formula": "taxable_amount = (purchase_price - trade_in_value) * local_combined_rate",
+        "cap": null,
+        "applies_to": "taxable_base_after_deductions",
+        "notes": [
+          "No SPV equivalent in CA \u2014 actual transaction price used",
+          "Rate is location-dependent"
+        ],
+        "example": {
+          "purchase_price": 35000,
+          "trade_in_value": 12000,
+          "taxable_base": 23000,
+          "rate": 0.0875,
+          "tax_owed": 2012.5
+        }
+      },
+      "flat_amount": null
+    },
+    {
+      "id": "CA-009",
+      "name": "Out-of-State Tax Credit (Legally Paid Tax)",
+      "short_name": "out_of_state_tax_credit",
+      "frequency_rank": 4,
+      "category": "tax_credit",
+      "calculation_type": "capped_credit",
+      "cap_amount": null,
+      "cap_note": "Credit cannot exceed CA use tax calculated \u2014 effectively capped at CA tax due",
+      "applies_to": [
+        "individual",
+        "fleet"
+      ],
+      "application_order": 3,
+      "application_order_note": "Credit \u2014 applied after federal and state statutory exemptions",
+      "stackable_with": [
+        "CA-001",
+        "CA-EV-001",
+        "CA-EV-002"
+      ],
+      "mutually_exclusive_with": [],
+      "clarifying_question": "Did you legally pay sales or use tax on this vehicle to another state before bringing it into California?",
+      "statutory_citations": [
+        "Cal. Rev. & Tax. Code \u00a76406"
+      ],
+      "regulation_citations": [
+        "Cal. Code Regs. tit. 18, \u00a71620.5"
+      ],
+      "confidence_base_score": 0.9,
+      "confidence_rubric_basis": "State statutory, no income test, one document (other state receipt)",
+      "submission_form": "CA CDTFA-106",
+      "submission_form_url": "https://www.cdtfa.ca.gov/formspubs/cdtfa106.pdf",
+      "forms_index": [
+        "CDTFA-106",
+        "REG-256"
+      ],
+      "metadata": {
+        "rule_version": 2,
+        "status": "approved",
+        "source_verified": true,
+        "verified_by": "DodgeTax sprint team",
+        "verified_date": "2026-02-21",
+        "last_reviewed": "2026-02-21",
+        "effective_date": "1993-01-01",
+        "sunset_date": null,
+        "sunset_note": null,
+        "effective_date_note": null
+      },
+      "documentation_required": [
+        {
+          "name": "Official receipt from other state showing tax amount paid",
+          "mandatory": true,
+          "acceptable_alternatives": [],
+          "notes": null
+        },
+        {
+          "name": "Other state title or registration showing prior registration",
+          "mandatory": true,
+          "acceptable_alternatives": [],
+          "notes": null
+        },
+        {
+          "name": "CDTFA-106 if DMV requires clearance",
+          "mandatory": true,
+          "acceptable_alternatives": [],
+          "notes": null
+        }
+      ],
+      "eligibility_conditions": {
+        "operator": "AND",
+        "rules": [
+          {
+            "field": "transaction.out_of_state_tax_paid",
+            "gt": 0,
+            "label": "Tax legally paid to another state on this vehicle"
+          },
+          {
+            "field": "vehicle.brought_into_ca_for_use",
+            "equals": true,
+            "label": "Vehicle subsequently brought into California for use"
+          }
+        ],
+        "clarifying_questions": [
+          {
+            "sequence": 1,
+            "field": "transaction.out_of_state_tax_paid",
+            "question": "Did you legally pay sales or use tax on this vehicle in another state before bringing it into California?"
+          }
+        ]
+      },
+      "ineligibility_conditions": {
+        "operator": "OR",
+        "rules": [
+          {
+            "field": "manual_review_required",
+            "label": "Vehicle was exempt in other state (no tax paid = no credit)"
+          },
+          {
+            "field": "manual_review_required",
+            "label": "Credit cannot exceed CA use tax due"
+          }
+        ]
+      },
+      "calculation": {
+        "type": "capped_credit",
+        "statutory_order": 3,
+        "formula": "CA_use_tax_due = max(0, CA_use_tax_calculated - out_of_state_tax_paid)",
+        "cap": null,
+        "applies_to": "tax_amount_owed",
+        "notes": [],
+        "example": {
+          "vehicle_value": 30000,
+          "ca_use_tax_at_725": 2175.0,
+          "out_of_state_tax_paid": 1500.0,
+          "ca_tax_due": 675.0
+        }
+      },
+      "flat_amount": null
+    }
+  ]
+}

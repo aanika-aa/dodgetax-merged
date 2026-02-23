@@ -1,0 +1,1204 @@
+{
+  "schema_version": "5.0",
+  "state": "AZ",
+  "last_updated": "2026-02-21",
+  "approved_by": "Aanika",
+  "confidence_rubric": {
+    "description": "Standardized confidence scoring rubric \u2014 applied consistently across all states",
+    "tiers": {
+      "0.95_plus": "Statutory exemption, no income test, no verification needed (or one trivially provided form)",
+      "0.85_to_0.94": "Requires one document (e.g. title, exemption cert, resale cert)",
+      "0.75_to_0.84": "Requires income verification OR multiple docs OR complex eligibility conditions",
+      "below_0.75": "Requires income + docs + complex multi-condition eligibility; high error rate"
+    },
+    "established_date": "2026-02-21"
+  },
+  "application_order_schema": {
+    "description": "Statutory application order for TX, CA, AZ, NM \u2014 confirmed per state law",
+    "order": {
+      "1": "Federal exemptions (constitutional or IRA \u2014 e.g., federal government purchaser, federal EV credits)",
+      "2": "State statutory exemptions (full exemptions, partial exemptions, flat-fee transfers)",
+      "3": "Credits (trade-in deductions, out-of-state paid tax credits)"
+    },
+    "stacking_note": "Exemptions within the same order tier are mutually exclusive unless explicitly flagged stackable_with. Credits in order 3 apply to the base as modified by order 1 and 2.",
+    "confirmed_for_states": [
+      "TX",
+      "CA",
+      "AZ"
+    ],
+    "nm_note": "NM application order pending deep-dive \u2014 assume same structure until confirmed",
+    "established_date": "2026-02-21"
+  },
+  "exemptions": [
+    {
+      "id": "AZ-006",
+      "name": "Government Purchaser Exemption",
+      "short_name": "government_purchaser",
+      "frequency_rank": 6,
+      "category": "full_exemption_entity_based",
+      "calculation_type": "zero_rate",
+      "cap_amount": null,
+      "applies_to": [
+        "fleet"
+      ],
+      "application_order": 1,
+      "application_order_note": "Federal = constitutional (order 1); state/local = statutory (order 2)",
+      "stackable_with": [],
+      "mutually_exclusive_with": [],
+      "clarifying_question": "Is this purchase being made by a US federal, Arizona state, or Arizona local government entity in the entity's name for official governmental use?",
+      "statutory_citations": [
+        "A.R.S. \u00a742-5061(B)(1) (federal)",
+        "A.R.S. \u00a742-5061(B)(2) (state/local)"
+      ],
+      "regulation_citations": [
+        "ADOR TPT exemptions \u2014 government purchasers"
+      ],
+      "confidence_base_score": 0.93,
+      "confidence_rubric_basis": "Statutory/constitutional, no income test, one document (government PO)",
+      "submission_form": "AZ ADOR Form 5000",
+      "submission_form_url": "https://azdor.gov/forms/tpt-forms/form-5000-transaction-privilege-tax-exemption-certificate",
+      "forms_index": [
+        "5000",
+        "48-2004"
+      ],
+      "metadata": {
+        "rule_version": 2,
+        "status": "approved",
+        "source_verified": true,
+        "verified_by": "DodgeTax sprint team",
+        "verified_date": "2026-02-21",
+        "last_reviewed": "2026-02-21",
+        "effective_date": "2000-01-01",
+        "sunset_date": null,
+        "sunset_note": null,
+        "effective_date_note": null
+      },
+      "documentation_required": [
+        {
+          "name": "Government purchase order or contract in entity's name",
+          "mandatory": true,
+          "acceptable_alternatives": [],
+          "notes": null
+        },
+        {
+          "name": "Government payment (check, warrant, or government credit card)",
+          "mandatory": true,
+          "acceptable_alternatives": [],
+          "notes": null
+        },
+        {
+          "name": "ADOR Form 5000 with government exemption checked (if required)",
+          "mandatory": true,
+          "acceptable_alternatives": [],
+          "notes": null
+        },
+        {
+          "name": "Vehicle registration in government entity's name",
+          "mandatory": true,
+          "acceptable_alternatives": [],
+          "notes": null
+        }
+      ],
+      "eligibility_conditions": {
+        "operator": "AND",
+        "rules": [
+          {
+            "field": "buyer.entity_type",
+            "in": [
+              "federal_government",
+              "az_state_government",
+              "az_county",
+              "az_city",
+              "az_town",
+              "az_school_district",
+              "az_political_subdivision"
+            ],
+            "label": "Qualifying government entity"
+          },
+          {
+            "field": "transaction.purchaser_is_entity",
+            "equals": true,
+            "label": "Vehicle purchased in government entity's name"
+          },
+          {
+            "field": "transaction.payment_method",
+            "in": [
+              "government_check",
+              "government_warrant",
+              "government_credit_card",
+              "government_purchase_order"
+            ],
+            "label": "Payment directly by government entity"
+          }
+        ],
+        "clarifying_questions": [
+          {
+            "sequence": 1,
+            "field": "buyer.entity_type",
+            "question": "Is this purchase being made by a US federal, Arizona state, or Arizona local government entity?"
+          }
+        ]
+      },
+      "ineligibility_conditions": {
+        "operator": "OR",
+        "rules": [
+          {
+            "field": "manual_review_required",
+            "label": "Government employee personal purchase even if reimbursed"
+          },
+          {
+            "field": "manual_review_required",
+            "label": "Government contractor acting independently"
+          }
+        ]
+      },
+      "calculation": {
+        "type": "zero_rate",
+        "statutory_order": 1,
+        "formula": "Arizona TPT = $0",
+        "cap": null,
+        "applies_to": "full_tax_amount",
+        "notes": [],
+        "example": null
+      },
+      "flat_amount": null
+    },
+    {
+      "id": "AZ-002",
+      "name": "Family Transfer \u2014 Gift or Inheritance",
+      "short_name": "family_gift_inheritance",
+      "frequency_rank": 4,
+      "category": "full_exemption_entity_based",
+      "calculation_type": "zero_rate",
+      "cap_amount": null,
+      "applies_to": [
+        "individual"
+      ],
+      "application_order": 2,
+      "stackable_with": [],
+      "mutually_exclusive_with": [
+        "AZ-001"
+      ],
+      "clarifying_question": "Is this a gift (no money exchanged) or inheritance transfer between immediate family members (spouse, child, parent, sibling, grandparent, grandchild)?",
+      "statutory_citations": [
+        "A.R.S. \u00a742-5159(A)(8)"
+      ],
+      "regulation_citations": [
+        "ADOR use tax exemptions \u2014 gift/inheritance transfers"
+      ],
+      "confidence_base_score": 0.87,
+      "confidence_rubric_basis": "State statutory, no income test, affidavit + possible relationship proof",
+      "submission_form": "AZ MVD Form 48-4029",
+      "submission_form_url": "https://azdot.gov/sites/default/files/media/publication/48-4029_0.pdf",
+      "forms_index": [
+        "48-2004",
+        "48-4029"
+      ],
+      "metadata": {
+        "rule_version": 2,
+        "status": "approved",
+        "source_verified": true,
+        "verified_by": "DodgeTax sprint team",
+        "verified_date": "2026-02-21",
+        "last_reviewed": "2026-02-21",
+        "effective_date": "2000-01-01",
+        "sunset_date": null,
+        "sunset_note": null,
+        "effective_date_note": null
+      },
+      "documentation_required": [
+        {
+          "name": "ADOT Form 48-2004 (Arizona Title Transfer)",
+          "mandatory": true,
+          "acceptable_alternatives": [],
+          "notes": null
+        },
+        {
+          "name": "MVD Form 48-4029 (Affidavit of Gift) \u2014 signed by both parties",
+          "mandatory": true,
+          "acceptable_alternatives": [],
+          "notes": null
+        },
+        {
+          "name": "Proof of qualifying relationship may be requested",
+          "mandatory": true,
+          "acceptable_alternatives": [],
+          "notes": null
+        },
+        {
+          "name": "For inheritance: will, trust, or court order",
+          "mandatory": true,
+          "acceptable_alternatives": [],
+          "notes": null
+        }
+      ],
+      "eligibility_conditions": {
+        "operator": "AND",
+        "rules": [
+          {
+            "field": "buyer.relationship_to_seller",
+            "in": [
+              "spouse",
+              "parent",
+              "child",
+              "sibling",
+              "grandparent",
+              "grandchild"
+            ],
+            "label": "Qualifying immediate family relationship"
+          },
+          {
+            "operator": "OR",
+            "label": "Gift or qualifying inheritance",
+            "rules": [
+              {
+                "field": "transaction.monetary_consideration",
+                "equals": 0,
+                "label": "Gift \u2014 no monetary consideration"
+              },
+              {
+                "field": "transaction.type",
+                "in": [
+                  "inheritance",
+                  "estate_distribution",
+                  "intestate_succession",
+                  "trust_distribution"
+                ],
+                "label": "Inheritance pursuant to will, trust, or intestate succession"
+              }
+            ]
+          },
+          {
+            "field": "buyer.is_natural_person",
+            "equals": true,
+            "label": "Both parties are individuals"
+          }
+        ],
+        "clarifying_questions": [
+          {
+            "sequence": 1,
+            "field": "buyer.relationship_to_seller",
+            "question": "What is your relationship to the person gifting or transferring this vehicle? (Spouse, parent, child, sibling, grandparent, or grandchild)"
+          },
+          {
+            "sequence": 2,
+            "field": "transaction.monetary_consideration",
+            "question": "Is any money or other compensation being exchanged?"
+          }
+        ]
+      },
+      "ineligibility_conditions": {
+        "operator": "OR",
+        "rules": [
+          {
+            "field": "manual_review_required",
+            "label": "Any monetary consideration exchanged"
+          },
+          {
+            "field": "manual_review_required",
+            "label": "Non-qualifying relatives"
+          },
+          {
+            "field": "manual_review_required",
+            "label": "Entity transfers"
+          },
+          {
+            "field": "manual_review_required",
+            "label": "Heir purchasing vehicle from estate at market value"
+          }
+        ]
+      },
+      "calculation": {
+        "type": "zero_rate",
+        "statutory_order": 2,
+        "formula": "Arizona use tax = $0",
+        "cap": null,
+        "applies_to": "full_tax_amount",
+        "notes": [],
+        "example": null
+      },
+      "flat_amount": null
+    },
+    {
+      "id": "AZ-003",
+      "name": "Non-Resident Purchase (Out-of-State Use)",
+      "short_name": "non_resident_out_of_state",
+      "frequency_rank": 5,
+      "frequency_note": "Relevant for Ekho multi-state transactions",
+      "category": "full_exemption_intent_based",
+      "calculation_type": "zero_rate",
+      "cap_amount": null,
+      "applies_to": [
+        "individual",
+        "dealer",
+        "fleet"
+      ],
+      "application_order": 2,
+      "stackable_with": [
+        "AZ-008"
+      ],
+      "mutually_exclusive_with": [],
+      "clarifying_question": "Is the purchaser a non-Arizona resident buying this vehicle for use, registration, and titling outside Arizona?",
+      "statutory_citations": [
+        "A.R.S. \u00a742-5061(A)(24)",
+        "A.R.S. \u00a728-2003"
+      ],
+      "regulation_citations": [
+        "ADOR retail TPT \u2014 out-of-state delivery exclusion"
+      ],
+      "confidence_base_score": 0.83,
+      "confidence_rubric_basis": "State statutory, no income test, multiple documentation requirements",
+      "submission_form": "AZ ADOR Form 5010",
+      "submission_form_url": "https://azdor.gov/forms/tpt-forms",
+      "forms_index": [
+        "5010"
+      ],
+      "metadata": {
+        "rule_version": 2,
+        "status": "approved",
+        "source_verified": true,
+        "verified_by": "DodgeTax sprint team",
+        "verified_date": "2026-02-21",
+        "last_reviewed": "2026-02-21",
+        "effective_date": "2000-01-01",
+        "sunset_date": null,
+        "sunset_note": null,
+        "effective_date_note": null
+      },
+      "documentation_required": [
+        {
+          "name": "Out-of-state driver's license showing non-AZ residency",
+          "mandatory": true,
+          "acceptable_alternatives": [],
+          "notes": null
+        },
+        {
+          "name": "Signed purchaser statement of intent to register out of state",
+          "mandatory": true,
+          "acceptable_alternatives": [],
+          "notes": null
+        },
+        {
+          "name": "ADOR Form 5010 (certificate of sale) for dealer records",
+          "mandatory": true,
+          "acceptable_alternatives": [],
+          "notes": null
+        },
+        {
+          "name": "Dealer retains for 4 years",
+          "mandatory": true,
+          "acceptable_alternatives": [],
+          "notes": null
+        }
+      ],
+      "eligibility_conditions": {
+        "operator": "AND",
+        "rules": [
+          {
+            "field": "buyer.state_of_residence",
+            "not_equals": "AZ",
+            "label": "Buyer is non-Arizona resident"
+          },
+          {
+            "field": "vehicle.registration_state",
+            "not_equals": "AZ",
+            "label": "Vehicle will be registered outside Arizona"
+          },
+          {
+            "field": "vehicle.leaves_az_within_days",
+            "lte": 90,
+            "label": "Vehicle leaves Arizona within 90 days"
+          }
+        ],
+        "clarifying_questions": [
+          {
+            "sequence": 1,
+            "field": "buyer.state_of_residence",
+            "question": "Are you an Arizona resident?"
+          },
+          {
+            "sequence": 2,
+            "field": "vehicle.registration_state",
+            "question": "Will this vehicle be registered and used outside Arizona?",
+            "condition_on": {
+              "field": "buyer.state_of_residence",
+              "not_equals": "AZ"
+            }
+          }
+        ]
+      },
+      "ineligibility_conditions": {
+        "operator": "OR",
+        "rules": [
+          {
+            "field": "manual_review_required",
+            "label": "Arizona resident regardless of stated intent"
+          },
+          {
+            "field": "manual_review_required",
+            "label": "Vehicle returned to or primarily used in Arizona"
+          },
+          {
+            "field": "manual_review_required",
+            "label": "Vehicle registered in Arizona"
+          }
+        ]
+      },
+      "calculation": {
+        "type": "zero_rate",
+        "statutory_order": 2,
+        "formula": "Arizona TPT = $0",
+        "cap": null,
+        "applies_to": "full_tax_amount",
+        "notes": [],
+        "example": null
+      },
+      "flat_amount": null
+    },
+    {
+      "id": "AZ-005",
+      "name": "Dealer Resale (Resale Certificate)",
+      "short_name": "dealer_resale",
+      "frequency_rank": 5,
+      "frequency_note": "High volume for Ekho dealer and marketplace models",
+      "category": "full_exemption_intent_based",
+      "calculation_type": "zero_rate",
+      "cap_amount": null,
+      "applies_to": [
+        "dealer"
+      ],
+      "application_order": 2,
+      "stackable_with": [],
+      "mutually_exclusive_with": [],
+      "clarifying_question": "Is the purchaser a licensed Arizona vehicle dealer buying this vehicle for resale in the ordinary course of business?",
+      "statutory_citations": [
+        "A.R.S. \u00a742-5061 (resale exclusion at retail definition level)"
+      ],
+      "regulation_citations": [
+        "ADOR Form 5000 instructions \u2014 resale exemption"
+      ],
+      "confidence_base_score": 0.94,
+      "confidence_rubric_basis": "Statutory, no income test, one document (Form 5000)",
+      "submission_form": "AZ ADOR Form 5000",
+      "submission_form_url": "https://azdor.gov/forms/tpt-forms/form-5000-transaction-privilege-tax-exemption-certificate",
+      "forms_index": [
+        "5000"
+      ],
+      "metadata": {
+        "rule_version": 2,
+        "status": "approved",
+        "source_verified": true,
+        "verified_by": "DodgeTax sprint team",
+        "verified_date": "2026-02-21",
+        "last_reviewed": "2026-02-21",
+        "effective_date": "2000-01-01",
+        "sunset_date": null,
+        "sunset_note": null,
+        "effective_date_note": null
+      },
+      "documentation_required": [
+        {
+          "name": "ADOR Form 5000 (TPT Exemption Certificate) with resale purpose checked",
+          "mandatory": true,
+          "acceptable_alternatives": [],
+          "notes": null
+        },
+        {
+          "name": "Arizona Dealer License Number on invoice",
+          "mandatory": true,
+          "acceptable_alternatives": [],
+          "notes": null
+        },
+        {
+          "name": "Seller retains for 4 years",
+          "mandatory": true,
+          "acceptable_alternatives": [],
+          "notes": null
+        }
+      ],
+      "eligibility_conditions": {
+        "operator": "AND",
+        "rules": [
+          {
+            "field": "buyer.is_licensed_az_dealer",
+            "equals": true,
+            "label": "Buyer is a licensed Arizona vehicle dealer"
+          },
+          {
+            "field": "vehicle.intended_use",
+            "equals": "resale",
+            "label": "Vehicle purchased for resale in ordinary course of business"
+          },
+          {
+            "field": "buyer.form_5000_provided",
+            "equals": true,
+            "label": "ADOR Form 5000 resale certificate provided"
+          }
+        ],
+        "clarifying_questions": [
+          {
+            "sequence": 1,
+            "field": "buyer.is_licensed_az_dealer",
+            "question": "Is the purchasing party a licensed Arizona vehicle dealer buying this vehicle for resale?"
+          }
+        ]
+      },
+      "ineligibility_conditions": {
+        "operator": "OR",
+        "rules": [
+          {
+            "field": "manual_review_required",
+            "label": "Dealer purchases for demo, loaner, or internal fleet use"
+          },
+          {
+            "field": "manual_review_required",
+            "label": "Purchaser not a licensed Arizona dealer"
+          },
+          {
+            "field": "manual_review_required",
+            "label": "Vehicle converted to dealer use before resale"
+          }
+        ]
+      },
+      "calculation": {
+        "type": "zero_rate",
+        "statutory_order": 2,
+        "formula": "Arizona TPT = $0 at acquisition; TPT collected on retail sale",
+        "cap": null,
+        "applies_to": "full_tax_amount",
+        "notes": [],
+        "example": null
+      },
+      "flat_amount": null
+    },
+    {
+      "id": "AZ-007",
+      "name": "Nonprofit Organization \u2014 Qualifying Entity (QCO/QFCO)",
+      "short_name": "nonprofit_purchaser",
+      "frequency_rank": 6,
+      "frequency_note": "Moderate frequency but high error rate \u2014 verify ADOR designation",
+      "category": "full_exemption_entity_based",
+      "calculation_type": "zero_rate",
+      "cap_amount": null,
+      "applies_to": [
+        "nonprofit"
+      ],
+      "application_order": 2,
+      "stackable_with": [],
+      "mutually_exclusive_with": [],
+      "clarifying_question": "Does this organization hold an ADOR Qualifying Charitable Organization (QCO) or Qualifying Foster Care Organization (QFCO) designation, or is it a religious organization using the vehicle for religious purposes?",
+      "statutory_citations": [
+        "A.R.S. \u00a742-5061(B) \u2014 qualifying nonprofit organizations"
+      ],
+      "regulation_citations": [
+        "ADOR Form 5000 instructions \u2014 nonprofit exemption"
+      ],
+      "confidence_base_score": 0.75,
+      "confidence_rubric_basis": "Requires ADOR-specific designation beyond IRS 501(c)(3) \u2014 complex multi-condition, high error rate",
+      "submission_form": "AZ ADOR Form 5000",
+      "submission_form_url": "https://azdor.gov/forms/tpt-forms/form-5000-transaction-privilege-tax-exemption-certificate",
+      "forms_index": [
+        "5000"
+      ],
+      "metadata": {
+        "rule_version": 2,
+        "status": "approved",
+        "source_verified": true,
+        "verified_by": "DodgeTax sprint team",
+        "verified_date": "2026-02-21",
+        "last_reviewed": "2026-02-21",
+        "effective_date": "2000-01-01",
+        "sunset_date": null,
+        "sunset_note": null,
+        "effective_date_note": null
+      },
+      "documentation_required": [
+        {
+          "name": "ADOR Form 5000 with nonprofit exemption purpose checked",
+          "mandatory": true,
+          "acceptable_alternatives": [],
+          "notes": null
+        },
+        {
+          "name": "ADOR QCO or QFCO designation letter",
+          "mandatory": true,
+          "acceptable_alternatives": [],
+          "notes": null
+        },
+        {
+          "name": "IRS 501(c)(3) determination letter",
+          "mandatory": true,
+          "acceptable_alternatives": [],
+          "notes": null
+        },
+        {
+          "name": "Documentation of vehicle's exclusive exempt use",
+          "mandatory": true,
+          "acceptable_alternatives": [],
+          "notes": null
+        }
+      ],
+      "eligibility_conditions": {
+        "operator": "AND",
+        "rules": [
+          {
+            "operator": "OR",
+            "label": "ADOR-qualifying nonprofit status",
+            "rules": [
+              {
+                "field": "buyer.ador_qco_designation",
+                "equals": true,
+                "label": "ADOR Qualifying Charitable Organization (QCO) designation"
+              },
+              {
+                "field": "buyer.ador_qfco_designation",
+                "equals": true,
+                "label": "ADOR Qualifying Foster Care Organization (QFCO) designation"
+              },
+              {
+                "field": "buyer.entity_type",
+                "equals": "religious_organization",
+                "label": "Religious organization using vehicle for religious purposes"
+              }
+            ]
+          },
+          {
+            "field": "transaction.purchaser_is_entity",
+            "equals": true,
+            "label": "Vehicle purchased in organization's legal name"
+          },
+          {
+            "field": "vehicle.use_type",
+            "equals": "exclusive_exempt_purpose",
+            "label": "Vehicle used exclusively for qualifying exempt purpose"
+          }
+        ],
+        "risk_flags": [
+          "IRS 501(c)(3) status alone does NOT create Arizona TPT exemption",
+          "ADOR QCO or QFCO designation required separately",
+          "Verify ADOR designation before applying \u2014 do not assume from IRS status"
+        ],
+        "clarifying_questions": [
+          {
+            "sequence": 1,
+            "field": "buyer.ador_qco_designation",
+            "question": "Does your organization hold an ADOR Qualifying Charitable Organization (QCO) or Qualifying Foster Care Organization (QFCO) designation?"
+          },
+          {
+            "sequence": 2,
+            "field": "vehicle.use_type",
+            "question": "Will the vehicle be used exclusively for the organization's qualifying exempt purpose?"
+          }
+        ]
+      },
+      "ineligibility_conditions": {
+        "operator": "OR",
+        "rules": [
+          {
+            "field": "manual_review_required",
+            "label": "IRS 501(c)(3) status alone does not create Arizona TPT exemption"
+          },
+          {
+            "field": "manual_review_required",
+            "label": "Vehicle partially used for non-exempt commercial activities"
+          },
+          {
+            "field": "manual_review_required",
+            "label": "No ADOR QCO/QFCO designation"
+          }
+        ]
+      },
+      "calculation": {
+        "type": "zero_rate",
+        "statutory_order": 2,
+        "formula": "Arizona TPT = $0 if ADOR-qualified; FULL TPT if not qualified",
+        "cap": null,
+        "applies_to": "full_tax_amount",
+        "notes": [
+          "CAUTION: Verify ADOR QCO/QFCO status before applying \u2014 do not assume from IRS status alone"
+        ],
+        "example": null
+      },
+      "flat_amount": null
+    },
+    {
+      "id": "AZ-004",
+      "name": "Divorce / Court-Ordered Transfer",
+      "short_name": "divorce_transfer",
+      "frequency_rank": 7,
+      "category": "full_exemption_entity_based",
+      "calculation_type": "zero_rate",
+      "cap_amount": null,
+      "applies_to": [
+        "individual"
+      ],
+      "application_order": 2,
+      "stackable_with": [],
+      "mutually_exclusive_with": [
+        "AZ-001"
+      ],
+      "clarifying_question": "Is this vehicle being transferred pursuant to a court order in a divorce or dissolution proceeding with no additional consideration?",
+      "statutory_citations": [
+        "A.R.S. \u00a742-5159(A)(8)"
+      ],
+      "regulation_citations": [
+        "ADOR use tax exemptions \u2014 court-ordered transfers"
+      ],
+      "confidence_base_score": 0.85,
+      "confidence_rubric_basis": "State statutory, no income test, court order documentation required",
+      "submission_form": "AZ ADOT Form 48-2004",
+      "submission_form_url": "https://azdot.gov/sites/default/files/media/publication/Arizona-Vehicle-Title-Form-48-2004_0.pdf",
+      "forms_index": [
+        "48-2004"
+      ],
+      "metadata": {
+        "rule_version": 2,
+        "status": "approved",
+        "source_verified": true,
+        "verified_by": "DodgeTax sprint team",
+        "verified_date": "2026-02-21",
+        "last_reviewed": "2026-02-21",
+        "effective_date": "2000-01-01",
+        "sunset_date": null,
+        "sunset_note": null,
+        "effective_date_note": null
+      },
+      "documentation_required": [
+        {
+          "name": "ADOT Form 48-2004 (Arizona Title Transfer)",
+          "mandatory": true,
+          "acceptable_alternatives": [],
+          "notes": null
+        },
+        {
+          "name": "Certified copy of court order or divorce decree specifying vehicle",
+          "mandatory": true,
+          "acceptable_alternatives": [],
+          "notes": null
+        },
+        {
+          "name": "Prior title showing marital or joint ownership",
+          "mandatory": true,
+          "acceptable_alternatives": [],
+          "notes": null
+        }
+      ],
+      "eligibility_conditions": {
+        "operator": "AND",
+        "rules": [
+          {
+            "field": "transaction.type",
+            "in": [
+              "divorce",
+              "legal_separation",
+              "dissolution_of_marriage"
+            ],
+            "label": "Transfer pursuant to divorce or dissolution"
+          },
+          {
+            "field": "transaction.court_ordered",
+            "equals": true,
+            "label": "Transfer pursuant to court order"
+          },
+          {
+            "field": "transaction.monetary_consideration",
+            "equals": 0,
+            "label": "No additional monetary consideration"
+          }
+        ],
+        "clarifying_questions": [
+          {
+            "sequence": 1,
+            "field": "transaction.court_ordered",
+            "question": "Is this vehicle being transferred to you pursuant to a court order in a divorce or dissolution proceeding?"
+          }
+        ]
+      },
+      "ineligibility_conditions": {
+        "operator": "OR",
+        "rules": [
+          {
+            "field": "manual_review_required",
+            "label": "Voluntary sale between divorcing spouses at agreed price"
+          },
+          {
+            "field": "manual_review_required",
+            "label": "Transfer to third party as part of settlement"
+          }
+        ]
+      },
+      "calculation": {
+        "type": "zero_rate",
+        "statutory_order": 2,
+        "formula": "Arizona use tax = $0",
+        "cap": null,
+        "applies_to": "full_tax_amount",
+        "notes": [],
+        "example": null
+      },
+      "flat_amount": null
+    },
+    {
+      "id": "AZ-009",
+      "name": "Repossession / Secured Party Title Transfer",
+      "short_name": "repossession_transfer",
+      "frequency_rank": 9,
+      "category": "administrative_exemption",
+      "calculation_type": "zero_rate",
+      "cap_amount": null,
+      "applies_to": [
+        "dealer",
+        "fleet"
+      ],
+      "application_order": 2,
+      "stackable_with": [],
+      "mutually_exclusive_with": [],
+      "clarifying_question": "Is this a repossession by a secured party (lender/lienholder) under a security agreement with no consideration flowing from lienholder to debtor?",
+      "statutory_citations": [
+        "A.R.S. \u00a742-5159(A) \u2014 use tax exemptions for non-sale transfers"
+      ],
+      "regulation_citations": [
+        "ADOR \u2014 repossession transfers not deemed retail sales"
+      ],
+      "confidence_base_score": 0.82,
+      "confidence_rubric_basis": "State statutory, no income test, security agreement documentation required",
+      "submission_form": "AZ ADOT Form 48-2004",
+      "submission_form_url": "https://azdot.gov/sites/default/files/media/publication/Arizona-Vehicle-Title-Form-48-2004_0.pdf",
+      "forms_index": [
+        "48-2004"
+      ],
+      "metadata": {
+        "rule_version": 2,
+        "status": "approved",
+        "source_verified": true,
+        "verified_by": "DodgeTax sprint team",
+        "verified_date": "2026-02-21",
+        "last_reviewed": "2026-02-21",
+        "effective_date": "2000-01-01",
+        "sunset_date": null,
+        "sunset_note": null,
+        "effective_date_note": null
+      },
+      "documentation_required": [
+        {
+          "name": "Security agreement or lien documentation establishing lienholder's right",
+          "mandatory": true,
+          "acceptable_alternatives": [],
+          "notes": null
+        },
+        {
+          "name": "Notice of repossession (if required)",
+          "mandatory": true,
+          "acceptable_alternatives": [],
+          "notes": null
+        },
+        {
+          "name": "ADOT Form 48-2004 for title transfer to lienholder's name",
+          "mandatory": true,
+          "acceptable_alternatives": [],
+          "notes": null
+        }
+      ],
+      "eligibility_conditions": {
+        "operator": "AND",
+        "rules": [
+          {
+            "field": "transaction.type",
+            "equals": "repossession",
+            "label": "Transfer is a repossession by secured party"
+          },
+          {
+            "field": "transaction.has_security_agreement",
+            "equals": true,
+            "label": "Repossession pursuant to valid security agreement/lien"
+          },
+          {
+            "field": "transaction.monetary_consideration",
+            "equals": 0,
+            "label": "No consideration flows from lienholder to debtor"
+          }
+        ],
+        "clarifying_questions": [
+          {
+            "sequence": 1,
+            "field": "transaction.type",
+            "question": "Is this a repossession by a secured party (lender or lienholder) under an existing security agreement?"
+          }
+        ]
+      },
+      "ineligibility_conditions": {
+        "operator": "OR",
+        "rules": [
+          {
+            "field": "manual_review_required",
+            "label": "Voluntary sale of vehicle to satisfy debt"
+          },
+          {
+            "field": "manual_review_required",
+            "label": "Lienholder's subsequent retail resale (taxable as separate transaction)"
+          }
+        ]
+      },
+      "calculation": {
+        "type": "zero_rate",
+        "statutory_order": 2,
+        "formula": "Arizona TPT/use tax = $0 on the repossession transfer itself",
+        "cap": null,
+        "applies_to": "full_tax_amount",
+        "notes": [
+          "Tax applies when lienholder subsequently resells on retail market"
+        ],
+        "example": null
+      },
+      "flat_amount": null
+    },
+    {
+      "id": "AZ-001",
+      "name": "Trade-In Credit (Vehicle)",
+      "short_name": "trade_in",
+      "frequency_rank": 2,
+      "frequency_note": "High volume \u2014 present in most dealer transactions",
+      "category": "tax_base_reduction",
+      "calculation_type": "percentage",
+      "cap_amount": null,
+      "applies_to": [
+        "individual",
+        "dealer",
+        "fleet"
+      ],
+      "application_order": 3,
+      "application_order_note": "Credit \u2014 applied after federal and state statutory exemptions",
+      "stackable_with": [
+        "AZ-008"
+      ],
+      "mutually_exclusive_with": [],
+      "clarifying_question": "Is a motor vehicle being traded in as part of this same transaction to the selling dealer?",
+      "statutory_citations": [
+        "A.R.S. \u00a742-5061(A)(18)"
+      ],
+      "regulation_citations": [
+        "ADOR TPT retail classification \u2014 motor vehicle trade-in exclusion"
+      ],
+      "confidence_base_score": 0.94,
+      "confidence_rubric_basis": "Statutory, no income test, one document (dealer invoice)",
+      "submission_form": "AZ ADOT Form 48-2004",
+      "submission_form_url": "https://azdot.gov/sites/default/files/media/publication/Arizona-Vehicle-Title-Form-48-2004_0.pdf",
+      "forms_index": [
+        "48-2004"
+      ],
+      "metadata": {
+        "rule_version": 2,
+        "status": "approved",
+        "source_verified": true,
+        "verified_by": "DodgeTax sprint team",
+        "verified_date": "2026-02-21",
+        "last_reviewed": "2026-02-21",
+        "effective_date": "2000-01-01",
+        "sunset_date": null,
+        "sunset_note": null,
+        "effective_date_note": null
+      },
+      "documentation_required": [
+        {
+          "name": "Dealer invoice or sales contract showing trade-in description and credit amount",
+          "mandatory": true,
+          "acceptable_alternatives": [],
+          "notes": null
+        },
+        {
+          "name": "Arizona Certificate of Title (ADOT Form 48-2004) for trade-in vehicle",
+          "mandatory": true,
+          "acceptable_alternatives": [],
+          "notes": null
+        },
+        {
+          "name": "ADOR TPT return reflecting exclusion under \u00a742-5061(A)(18)",
+          "mandatory": true,
+          "acceptable_alternatives": [],
+          "notes": null
+        }
+      ],
+      "eligibility_conditions": {
+        "operator": "AND",
+        "rules": [
+          {
+            "field": "trade_in.is_motor_vehicle",
+            "equals": true,
+            "label": "Trade-in is a motor vehicle under A.R.S. \u00a728-101"
+          },
+          {
+            "field": "trade_in.same_transaction",
+            "equals": true,
+            "label": "Trade-in credited toward purchase in same transaction"
+          },
+          {
+            "field": "trade_in.transfers_to_seller",
+            "equals": true,
+            "label": "Trade-in transfers directly to selling dealer"
+          }
+        ],
+        "clarifying_questions": [
+          {
+            "sequence": 1,
+            "field": "trade_in.is_motor_vehicle",
+            "question": "Is a motor vehicle being traded in as part of this transaction?"
+          },
+          {
+            "sequence": 2,
+            "field": "trade_in.same_transaction",
+            "question": "Is the trade-in part of this same transaction?"
+          }
+        ]
+      },
+      "ineligibility_conditions": {
+        "operator": "OR",
+        "rules": [
+          {
+            "field": "manual_review_required",
+            "label": "Trade-in of non-motor-vehicle property"
+          },
+          {
+            "field": "manual_review_required",
+            "label": "Separate transaction"
+          },
+          {
+            "field": "manual_review_required",
+            "label": "Third-party dealer not part of sale"
+          }
+        ]
+      },
+      "calculation": {
+        "type": "percentage",
+        "statutory_order": 3,
+        "formula": "TPT_base = (purchase_price - trade_in_value) * (0.056 + local_rate)",
+        "cap": null,
+        "applies_to": "taxable_base_after_deductions",
+        "notes": [],
+        "example": {
+          "purchase_price": 30000,
+          "trade_in_value": 8000,
+          "taxable_base": 22000,
+          "state_tpt": 1232.0
+        }
+      },
+      "flat_amount": null
+    },
+    {
+      "id": "AZ-008",
+      "name": "Out-of-State Tax Credit (Legally Paid Tax)",
+      "short_name": "out_of_state_tax_credit",
+      "frequency_rank": 4,
+      "category": "tax_credit",
+      "calculation_type": "capped_credit",
+      "cap_amount": null,
+      "cap_note": "Credit cannot exceed AZ use tax calculated \u2014 effectively capped at AZ tax due",
+      "applies_to": [
+        "individual",
+        "fleet"
+      ],
+      "application_order": 3,
+      "application_order_note": "Credit \u2014 applied after federal and state statutory exemptions",
+      "stackable_with": [
+        "AZ-001",
+        "AZ-003"
+      ],
+      "mutually_exclusive_with": [],
+      "clarifying_question": "Did you legally pay sales or use tax on this vehicle to another state before bringing it into Arizona?",
+      "statutory_citations": [
+        "A.R.S. \u00a742-5155(B)"
+      ],
+      "regulation_citations": [
+        "ADOR use tax \u2014 out-of-state credit provisions"
+      ],
+      "confidence_base_score": 0.89,
+      "confidence_rubric_basis": "State statutory, no income test, one document (other state receipt)",
+      "submission_form": "AZ ADOT Form 48-2004",
+      "submission_form_url": "https://azdot.gov/sites/default/files/media/publication/Arizona-Vehicle-Title-Form-48-2004_0.pdf",
+      "forms_index": [
+        "48-2004"
+      ],
+      "metadata": {
+        "rule_version": 2,
+        "status": "approved",
+        "source_verified": true,
+        "verified_by": "DodgeTax sprint team",
+        "verified_date": "2026-02-21",
+        "last_reviewed": "2026-02-21",
+        "effective_date": "2000-01-01",
+        "sunset_date": null,
+        "sunset_note": null,
+        "effective_date_note": null
+      },
+      "documentation_required": [
+        {
+          "name": "Official receipt from other state showing tax amount paid",
+          "mandatory": true,
+          "acceptable_alternatives": [],
+          "notes": null
+        },
+        {
+          "name": "Other state title or registration showing prior registration",
+          "mandatory": true,
+          "acceptable_alternatives": [],
+          "notes": null
+        },
+        {
+          "name": "ADOR use tax return or ADOT MVD clearance if required",
+          "mandatory": true,
+          "acceptable_alternatives": [],
+          "notes": null
+        }
+      ],
+      "eligibility_conditions": {
+        "operator": "AND",
+        "rules": [
+          {
+            "field": "transaction.out_of_state_tax_paid",
+            "gt": 0,
+            "label": "Tax legally paid to another state on this vehicle"
+          },
+          {
+            "field": "vehicle.brought_into_az_for_use",
+            "equals": true,
+            "label": "Vehicle subsequently brought into Arizona for use"
+          }
+        ],
+        "clarifying_questions": [
+          {
+            "sequence": 1,
+            "field": "transaction.out_of_state_tax_paid",
+            "question": "Did you legally pay sales or use tax on this vehicle to another state before bringing it into Arizona?"
+          }
+        ]
+      },
+      "ineligibility_conditions": {
+        "operator": "OR",
+        "rules": [
+          {
+            "field": "manual_review_required",
+            "label": "Vehicle exempt in other state (no tax paid = no credit)"
+          },
+          {
+            "field": "manual_review_required",
+            "label": "Credit cannot exceed AZ use tax due"
+          }
+        ]
+      },
+      "calculation": {
+        "type": "capped_credit",
+        "statutory_order": 3,
+        "formula": "AZ_use_tax_due = max(0, AZ_use_tax_calculated - out_of_state_tax_paid)",
+        "cap": null,
+        "applies_to": "tax_amount_owed",
+        "notes": [],
+        "example": {
+          "vehicle_value": 25000,
+          "az_use_tax_at_56pct": 1400.0,
+          "out_of_state_tax_paid": 900.0,
+          "az_tax_due": 500.0
+        }
+      },
+      "flat_amount": null
+    }
+  ]
+}

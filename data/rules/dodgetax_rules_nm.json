@@ -1,0 +1,1181 @@
+{
+  "schema_version": "5.1",
+  "state": "NM",
+  "last_updated": "2026-02-21",
+  "approved_by": "DodgeTax sprint team",
+  "confidence_rubric": {
+    "0.9_to_1.0": "State statutory, single objective condition, standard form, no income test",
+    "0.7_to_0.89": "State statutory, multiple conditions or documentation requirements",
+    "0.5_to_0.69": "Regulatory or advisory, fact-specific, discretionary elements",
+    "0.3_to_0.49": "Ambiguous statute, sparse guidance, or significant documentation risk"
+  },
+  "application_order_schema": {
+    "description": "NM MVET \u00a77-14-4 allows trade-in deduction from price before 4% MVET applied. Exemptions that zero-rate the tax override the base calculation. Out-of-state tax credit applies after MVET is calculated.",
+    "order": [
+      {
+        "step": 1,
+        "label": "Determine transaction type (sale, gift, inheritance, lease)"
+      },
+      {
+        "step": 2,
+        "label": "Apply trade-in deduction to reduce taxable price if applicable (\u00a77-14-4)"
+      },
+      {
+        "step": 3,
+        "label": "Check full exemptions (veteran limb loss, disability adaptive, government, family gift, inheritance, domicile change, tribal)"
+      },
+      {
+        "step": 4,
+        "label": "Calculate 4% MVET on net price if no full exemption"
+      },
+      {
+        "step": 5,
+        "label": "Apply out-of-state tax credit if applicable (\u00a77-14-7.1)"
+      }
+    ]
+  },
+  "exemptions": [
+    {
+      "id": "NM-001",
+      "name": "Veteran with Service-Connected Loss of Limb",
+      "short_name": "veteran_limb_loss",
+      "frequency_rank": 1,
+      "category": "full_exemption_veteran",
+      "calculation_type": "zero_rate",
+      "cap_amount": null,
+      "applies_to": [
+        "individual"
+      ],
+      "application_order": 1,
+      "application_order_note": "Full MVET exemption \u2014 zero tax on entire transaction price",
+      "stackable_with": [
+        "NM-007"
+      ],
+      "mutually_exclusive_with": [],
+      "clarifying_question": "Is the buyer a bona fide New Mexico resident who served in the US Armed Forces and suffered a service-connected complete loss or total loss of use of one or both legs (at or above the ankle) or one or both arms (at or above the wrist)?",
+      "statutory_citations": [
+        "NMSA 1978 \u00a77-14-6 (veteran limb loss subsection)"
+      ],
+      "regulation_citations": [
+        "NM MVD Vehicle Procedures Manual, Chapter 6, Section B"
+      ],
+      "confidence_base_score": 0.88,
+      "confidence_rubric_basis": "State statutory, NM residency requirement adds verification step, limb loss documentation required",
+      "submission_form": "MVD Title Application with exemption notation",
+      "submission_form_url": "https://www.mvd.newmexico.gov/forms/",
+      "forms_index": [
+        "MVD title application",
+        "VA disability determination letter"
+      ],
+      "metadata": {
+        "rule_version": 1,
+        "status": "approved",
+        "source_verified": true,
+        "verified_by": "DodgeTax sprint team",
+        "verified_date": "2026-02-21",
+        "last_reviewed": "2026-02-21",
+        "effective_date": "1988-01-01",
+        "sunset_date": null,
+        "sunset_note": null,
+        "effective_date_note": "Motor Vehicle Excise Tax Act enacted Laws 1988, ch. 73"
+      },
+      "documentation_required": [
+        {
+          "name": "VA disability determination letter documenting complete/total loss of use of qualifying limb(s)",
+          "mandatory": true,
+          "acceptable_alternatives": [
+            "Military medical discharge records documenting limb loss",
+            "Physician statement with VA rating confirmation"
+          ],
+          "notes": "Must establish service-connected causation; loss of use must be complete and total"
+        },
+        {
+          "name": "Proof of New Mexico bona fide residency (NM driver's license or NM ID)",
+          "mandatory": true,
+          "acceptable_alternatives": [
+            "NM voter registration",
+            "NM utility bill + sworn affidavit"
+          ],
+          "notes": "Residency at time of purchase required"
+        },
+        {
+          "name": "DD-214 Certificate of Release or Discharge from Active Duty",
+          "mandatory": true,
+          "acceptable_alternatives": [],
+          "notes": "Establishes US Armed Forces service"
+        }
+      ],
+      "eligibility_conditions": {
+        "operator": "AND",
+        "rules": [
+          {
+            "field": "buyer.nm_resident",
+            "equals": true,
+            "label": "Buyer is bona fide NM resident"
+          },
+          {
+            "field": "buyer.veteran_status",
+            "equals": true,
+            "label": "Buyer served in US Armed Forces"
+          },
+          {
+            "operator": "OR",
+            "rules": [
+              {
+                "field": "buyer.limb_loss_type",
+                "in": [
+                  "leg_at_or_above_ankle",
+                  "both_legs"
+                ],
+                "label": "Loss of one or both legs at or above ankle"
+              },
+              {
+                "field": "buyer.limb_loss_type",
+                "in": [
+                  "arm_at_or_above_wrist",
+                  "both_arms"
+                ],
+                "label": "Loss of one or both arms at or above wrist"
+              }
+            ]
+          },
+          {
+            "field": "buyer.limb_loss_service_connected",
+            "equals": true,
+            "label": "Loss is service-connected or occurred during service"
+          },
+          {
+            "field": "buyer.limb_loss_complete",
+            "equals": true,
+            "label": "Loss or loss of use is complete and total"
+          }
+        ],
+        "clarifying_questions": [
+          {
+            "sequence": 1,
+            "field": "buyer.nm_resident",
+            "question": "Is the buyer a bona fide New Mexico resident?"
+          },
+          {
+            "sequence": 2,
+            "field": "buyer.veteran_status",
+            "question": "Did the buyer serve in the US Armed Forces?"
+          },
+          {
+            "sequence": 3,
+            "field": "buyer.limb_loss_type",
+            "question": "Which limb(s) did the buyer lose or lose total use of as a result of service?"
+          },
+          {
+            "sequence": 4,
+            "field": "buyer.limb_loss_service_connected",
+            "question": "Is the limb loss documented as service-connected or occurring during service?"
+          }
+        ]
+      },
+      "ineligibility_conditions": {
+        "operator": "OR",
+        "rules": [
+          {
+            "field": "buyer.nm_resident",
+            "equals": false,
+            "label": "Buyer is not NM resident"
+          },
+          {
+            "field": "buyer.limb_loss_complete",
+            "equals": false,
+            "label": "Limb loss is partial, not complete/total"
+          }
+        ]
+      },
+      "calculation": {
+        "type": "zero_rate",
+        "statutory_order": 1,
+        "formula": "MVET = $0",
+        "cap": null,
+        "applies_to": "full_tax_amount",
+        "notes": [
+          "Registration fees under \u00a766-6-7 are separate \u2014 veterans with NM DVS Certificate of Eligibility may also receive 1/3 reduction on registration fees, but that is a separate benefit"
+        ],
+        "example": null
+      },
+      "flat_amount": null
+    },
+    {
+      "id": "NM-002",
+      "name": "Disability \u2014 Adaptive Vehicle Modification",
+      "short_name": "disability_adaptive",
+      "frequency_rank": 2,
+      "category": "full_exemption_disability",
+      "calculation_type": "zero_rate",
+      "cap_amount": null,
+      "applies_to": [
+        "individual"
+      ],
+      "application_order": 1,
+      "application_order_note": "Full MVET exemption \u2014 vehicle must have qualifying adaptive modifications at time of purchase",
+      "stackable_with": [
+        "NM-007"
+      ],
+      "mutually_exclusive_with": [],
+      "clarifying_question": "Does the buyer have a disability and can they prove to MVD that modifications have been made to the vehicle that are necessary to make the vehicle operable by, or to accommodate the transportation of, a person with the buyer's disability?",
+      "statutory_citations": [
+        "NMSA 1978 \u00a77-14-6(D)"
+      ],
+      "regulation_citations": [
+        "NM MVD Vehicle Procedures Manual, Chapter 6, Section E"
+      ],
+      "confidence_base_score": 0.82,
+      "confidence_rubric_basis": "State statutory, requires MVD approval of modification documentation \u2014 fact-specific determination",
+      "submission_form": "MVD title application with adaptive modification certification",
+      "submission_form_url": "https://www.mvd.newmexico.gov/forms/",
+      "forms_index": [
+        "MVD title application",
+        "Physician/mobility specialist letter",
+        "Adaptive equipment invoice"
+      ],
+      "metadata": {
+        "rule_version": 1,
+        "status": "approved",
+        "source_verified": true,
+        "verified_by": "DodgeTax sprint team",
+        "verified_date": "2026-02-21",
+        "last_reviewed": "2026-02-21",
+        "effective_date": "1988-01-01",
+        "sunset_date": null,
+        "sunset_note": null,
+        "effective_date_note": null
+      },
+      "documentation_required": [
+        {
+          "name": "Proof of disability (medical documentation or physician statement)",
+          "mandatory": true,
+          "acceptable_alternatives": [
+            "VA disability rating letter",
+            "Social Security disability award letter",
+            "Licensed physician certification"
+          ],
+          "notes": "Must establish disability at time of purchase"
+        },
+        {
+          "name": "Documentation of adaptive modifications to the vehicle",
+          "mandatory": true,
+          "acceptable_alternatives": [],
+          "notes": "Modifications must be necessary to make vehicle operable by, or to accommodate transportation of, a person with the specific disability. Invoice or installer certification acceptable."
+        }
+      ],
+      "eligibility_conditions": {
+        "operator": "AND",
+        "rules": [
+          {
+            "field": "buyer.has_disability",
+            "equals": true,
+            "label": "Buyer has a disability at time of purchase"
+          },
+          {
+            "field": "vehicle.has_adaptive_modifications",
+            "equals": true,
+            "label": "Vehicle has adaptive modifications"
+          },
+          {
+            "field": "vehicle.adaptive_mods_necessary_for_disability",
+            "equals": true,
+            "label": "Modifications are necessary for buyer's specific disability (operable by or transport of disabled person)"
+          }
+        ],
+        "clarifying_questions": [
+          {
+            "sequence": 1,
+            "field": "buyer.has_disability",
+            "question": "Does the buyer have a disability?"
+          },
+          {
+            "sequence": 2,
+            "field": "vehicle.has_adaptive_modifications",
+            "question": "Does the vehicle have modifications made specifically to accommodate the buyer's disability?"
+          },
+          {
+            "sequence": 3,
+            "field": "vehicle.adaptive_mods_necessary_for_disability",
+            "question": "Are those modifications necessary to make the vehicle operable by, or to accommodate transportation of, the buyer?"
+          }
+        ]
+      },
+      "ineligibility_conditions": {
+        "operator": "OR",
+        "rules": [
+          {
+            "field": "vehicle.has_adaptive_modifications",
+            "equals": false,
+            "label": "Vehicle has no adaptive modifications"
+          },
+          {
+            "field": "vehicle.adaptive_mods_necessary_for_disability",
+            "equals": false,
+            "label": "Modifications are cosmetic or not tied to the specific disability"
+          }
+        ]
+      },
+      "calculation": {
+        "type": "zero_rate",
+        "statutory_order": 1,
+        "formula": "MVET = $0",
+        "cap": null,
+        "applies_to": "full_tax_amount",
+        "notes": [],
+        "example": null
+      },
+      "flat_amount": null
+    },
+    {
+      "id": "NM-003",
+      "name": "Gift or Transfer Between Immediate Family Members",
+      "short_name": "family_gift_transfer",
+      "frequency_rank": 3,
+      "category": "full_exemption_gift",
+      "calculation_type": "zero_rate",
+      "cap_amount": null,
+      "applies_to": [
+        "individual"
+      ],
+      "application_order": 1,
+      "application_order_note": "Voluntary transfer without consideration \u2014 not presumed to be a sale under \u00a77-14-3",
+      "stackable_with": [],
+      "mutually_exclusive_with": [
+        "NM-004"
+      ],
+      "clarifying_question": "Is this vehicle being transferred as a gift (no payment, no consideration) between close family members (spouse, parent, child, sibling, grandparent, grandchild)?",
+      "statutory_citations": [
+        "NMSA 1978 \u00a77-14-3 (voluntary transfer without consideration exemption from presumed sale)",
+        "NMSA 1978 \u00a77-14-6"
+      ],
+      "regulation_citations": [
+        "NM MVD Vehicle Procedures Manual, Chapter 6, Section E"
+      ],
+      "confidence_base_score": 0.8,
+      "confidence_rubric_basis": "Statutory basis in \u00a77-14-3; requires proof that no consideration exchanged \u2014 documentation-dependent",
+      "submission_form": "MVD title application with gift affidavit",
+      "submission_form_url": "https://www.mvd.newmexico.gov/forms/",
+      "forms_index": [
+        "MVD title application",
+        "Gift affidavit / sworn statement"
+      ],
+      "metadata": {
+        "rule_version": 1,
+        "status": "approved",
+        "source_verified": true,
+        "verified_by": "DodgeTax sprint team",
+        "verified_date": "2026-02-21",
+        "last_reviewed": "2026-02-21",
+        "effective_date": "1988-01-01",
+        "sunset_date": null,
+        "sunset_note": null,
+        "effective_date_note": null
+      },
+      "documentation_required": [
+        {
+          "name": "Signed gift affidavit or sworn statement that no consideration was exchanged",
+          "mandatory": true,
+          "acceptable_alternatives": [],
+          "notes": "Must affirmatively establish voluntary transfer without consideration; both parties typically sign"
+        },
+        {
+          "name": "Proof of family relationship between transferor and transferee",
+          "mandatory": true,
+          "acceptable_alternatives": [
+            "Marriage certificate (spouse)",
+            "Birth certificate (parent/child)",
+            "Other relationship documentation"
+          ],
+          "notes": "NM MVD requires relationship documentation for close family gift transfers"
+        }
+      ],
+      "eligibility_conditions": {
+        "operator": "AND",
+        "rules": [
+          {
+            "field": "transaction.consideration_paid",
+            "equals": false,
+            "label": "No money or other consideration exchanged"
+          },
+          {
+            "field": "transaction.relationship_type",
+            "in": [
+              "spouse",
+              "parent",
+              "child",
+              "sibling",
+              "grandparent",
+              "grandchild"
+            ],
+            "label": "Transfer between close family members"
+          }
+        ],
+        "clarifying_questions": [
+          {
+            "sequence": 1,
+            "field": "transaction.consideration_paid",
+            "question": "Is any money, property, or other consideration being exchanged in this transaction?"
+          },
+          {
+            "sequence": 2,
+            "field": "transaction.relationship_type",
+            "question": "What is the relationship between the vehicle transferor and transferee?"
+          }
+        ]
+      },
+      "ineligibility_conditions": {
+        "operator": "OR",
+        "rules": [
+          {
+            "field": "transaction.consideration_paid",
+            "equals": true,
+            "label": "Consideration exchanged \u2014 constitutes taxable sale"
+          },
+          {
+            "field": "transaction.relationship_type",
+            "not_in": [
+              "spouse",
+              "parent",
+              "child",
+              "sibling",
+              "grandparent",
+              "grandchild"
+            ],
+            "label": "Non-qualifying relationship"
+          }
+        ]
+      },
+      "calculation": {
+        "type": "zero_rate",
+        "statutory_order": 1,
+        "formula": "MVET = $0 (no sale \u2014 voluntary transfer without consideration)",
+        "cap": null,
+        "applies_to": "full_tax_amount",
+        "notes": [
+          "If any consideration is exchanged (even partial), the transaction is treated as a sale and MVET applies to the full fair market value"
+        ],
+        "example": null
+      },
+      "flat_amount": null
+    },
+    {
+      "id": "NM-004",
+      "name": "Inheritance or Bequest",
+      "short_name": "inheritance_bequest",
+      "frequency_rank": 4,
+      "category": "full_exemption_inheritance",
+      "calculation_type": "zero_rate",
+      "cap_amount": null,
+      "applies_to": [
+        "individual",
+        "entity"
+      ],
+      "application_order": 1,
+      "application_order_note": "Transfer by operation of law \u2014 not a sale under \u00a77-14-3",
+      "stackable_with": [],
+      "mutually_exclusive_with": [
+        "NM-003"
+      ],
+      "clarifying_question": "Is the vehicle being transferred to the new owner through inheritance, bequest, or operation of law (estate transfer, probate, etc.)?",
+      "statutory_citations": [
+        "NMSA 1978 \u00a77-14-3 (transfer by operation of law exemption from presumed sale)"
+      ],
+      "regulation_citations": [],
+      "confidence_base_score": 0.85,
+      "confidence_rubric_basis": "Clear statutory basis \u2014 transfer by operation of law is expressly excluded from presumed sale; probate documentation straightforward",
+      "submission_form": "MVD title application with estate documentation",
+      "submission_form_url": "https://www.mvd.newmexico.gov/forms/",
+      "forms_index": [
+        "MVD title application",
+        "Letters testamentary or letters of administration",
+        "Death certificate"
+      ],
+      "metadata": {
+        "rule_version": 1,
+        "status": "approved",
+        "source_verified": true,
+        "verified_by": "DodgeTax sprint team",
+        "verified_date": "2026-02-21",
+        "last_reviewed": "2026-02-21",
+        "effective_date": "1988-01-01",
+        "sunset_date": null,
+        "sunset_note": null,
+        "effective_date_note": null
+      },
+      "documentation_required": [
+        {
+          "name": "Death certificate of deceased vehicle owner",
+          "mandatory": true,
+          "acceptable_alternatives": [],
+          "notes": null
+        },
+        {
+          "name": "Letters testamentary or letters of administration (from probate court)",
+          "mandatory": true,
+          "acceptable_alternatives": [
+            "Small estate affidavit if estate qualifies for simplified procedure",
+            "Court order distributing vehicle"
+          ],
+          "notes": "Establishes authority of transferee to receive vehicle"
+        }
+      ],
+      "eligibility_conditions": {
+        "operator": "AND",
+        "rules": [
+          {
+            "field": "transaction.transfer_type",
+            "equals": "inheritance_or_bequest",
+            "label": "Vehicle transferred by will, intestate succession, or operation of law"
+          },
+          {
+            "field": "transaction.consideration_paid",
+            "equals": false,
+            "label": "No purchase price paid (not a sale from estate)"
+          }
+        ],
+        "clarifying_questions": [
+          {
+            "sequence": 1,
+            "field": "transaction.transfer_type",
+            "question": "Is this vehicle being transferred as an inheritance, bequest, or court-ordered estate distribution?"
+          },
+          {
+            "sequence": 2,
+            "field": "transaction.consideration_paid",
+            "question": "Is any purchase price being paid to the estate for this vehicle?"
+          }
+        ]
+      },
+      "ineligibility_conditions": {
+        "operator": "OR",
+        "rules": [
+          {
+            "field": "transaction.consideration_paid",
+            "equals": true,
+            "label": "Estate is selling vehicle \u2014 constitutes taxable sale"
+          },
+          {
+            "field": "transaction.transfer_type",
+            "not_equals": "inheritance_or_bequest",
+            "label": "Not a transfer by operation of law"
+          }
+        ]
+      },
+      "calculation": {
+        "type": "zero_rate",
+        "statutory_order": 1,
+        "formula": "MVET = $0 (transfer by operation of law, not a sale)",
+        "cap": null,
+        "applies_to": "full_tax_amount",
+        "notes": [],
+        "example": null
+      },
+      "flat_amount": null
+    },
+    {
+      "id": "NM-005",
+      "name": "Government Entity \u2014 State or Political Subdivision",
+      "short_name": "government_entity",
+      "frequency_rank": 5,
+      "category": "full_exemption_government",
+      "calculation_type": "zero_rate",
+      "cap_amount": null,
+      "applies_to": [
+        "entity"
+      ],
+      "application_order": 1,
+      "application_order_note": "Full MVET exemption \u2014 \u00a77-14-6(C) \u2014 applies to certificate of title for vehicles owned by NM state or political subdivisions",
+      "stackable_with": [],
+      "mutually_exclusive_with": [],
+      "clarifying_question": "Is the vehicle being titled in the name of the State of New Mexico or a New Mexico political subdivision (county, municipality, school district, etc.)?",
+      "statutory_citations": [
+        "NMSA 1978 \u00a77-14-6(C)"
+      ],
+      "regulation_citations": [],
+      "confidence_base_score": 0.95,
+      "confidence_rubric_basis": "Clear statutory exemption, objective entity status, minimal documentation burden",
+      "submission_form": "MVD title application in government entity name",
+      "submission_form_url": "https://www.mvd.newmexico.gov/forms/",
+      "forms_index": [
+        "MVD title application",
+        "Government purchase order or warrant"
+      ],
+      "metadata": {
+        "rule_version": 1,
+        "status": "approved",
+        "source_verified": true,
+        "verified_by": "DodgeTax sprint team",
+        "verified_date": "2026-02-21",
+        "last_reviewed": "2026-02-21",
+        "effective_date": "1988-01-01",
+        "sunset_date": null,
+        "sunset_note": null,
+        "effective_date_note": null
+      },
+      "documentation_required": [
+        {
+          "name": "Government purchase order, warrant, or official authorization",
+          "mandatory": true,
+          "acceptable_alternatives": [],
+          "notes": "Vehicle must be titled in government entity's name, not individual employee"
+        }
+      ],
+      "eligibility_conditions": {
+        "operator": "AND",
+        "rules": [
+          {
+            "field": "buyer.entity_type",
+            "in": [
+              "nm_state",
+              "nm_county",
+              "nm_municipality",
+              "nm_school_district",
+              "nm_political_subdivision"
+            ],
+            "label": "Buyer is NM state or political subdivision"
+          },
+          {
+            "field": "transaction.purchaser_is_entity",
+            "equals": true,
+            "label": "Vehicle titled in entity's name"
+          },
+          {
+            "field": "transaction.payment_method",
+            "in": [
+              "government_check",
+              "government_warrant",
+              "government_purchase_order"
+            ],
+            "label": "Payment by government entity"
+          }
+        ],
+        "clarifying_questions": [
+          {
+            "sequence": 1,
+            "field": "buyer.entity_type",
+            "question": "Is this purchase being made by the State of New Mexico or a New Mexico political subdivision?"
+          },
+          {
+            "sequence": 2,
+            "field": "transaction.purchaser_is_entity",
+            "question": "Will the vehicle be titled in the government entity's name?"
+          }
+        ]
+      },
+      "ineligibility_conditions": {
+        "operator": "OR",
+        "rules": [
+          {
+            "field": "manual_review_required",
+            "label": "Federal government vehicles \u2014 not covered under NM \u00a77-14-6(C) which specifies NM state/political subdivision"
+          },
+          {
+            "field": "manual_review_required",
+            "label": "Employee personal purchase even if reimbursed by government"
+          }
+        ]
+      },
+      "calculation": {
+        "type": "zero_rate",
+        "statutory_order": 1,
+        "formula": "MVET = $0",
+        "cap": null,
+        "applies_to": "full_tax_amount",
+        "notes": [
+          "Federal government vehicles may qualify under separate federal preemption doctrine \u2014 flag for manual review"
+        ],
+        "example": null
+      },
+      "flat_amount": null
+    },
+    {
+      "id": "NM-006",
+      "name": "Trade-In Deduction from Taxable Price",
+      "short_name": "trade_in_deduction",
+      "frequency_rank": 6,
+      "category": "partial_reduction_trade_in",
+      "calculation_type": "deduction_from_price",
+      "cap_amount": null,
+      "applies_to": [
+        "individual",
+        "entity"
+      ],
+      "application_order": 1,
+      "application_order_note": "Applied before MVET calculated \u2014 reduces price paid; 4% MVET then applied to net price",
+      "stackable_with": [
+        "NM-008"
+      ],
+      "mutually_exclusive_with": [],
+      "clarifying_question": "Is the buyer trading in a vehicle, and is the dealer granting an allowance for the trade-in that reduces the price of the vehicle being purchased?",
+      "statutory_citations": [
+        "NMSA 1978 \u00a77-14-4 (trade-in allowances deductible from price paid or reasonable value)"
+      ],
+      "regulation_citations": [],
+      "confidence_base_score": 0.92,
+      "confidence_rubric_basis": "Express statutory authorization, objective dollar amount, dealer handles documentation",
+      "submission_form": "Trade-in listed on purchase agreement and MVD title application",
+      "submission_form_url": null,
+      "forms_index": [
+        "Dealer purchase agreement showing trade-in allowance"
+      ],
+      "metadata": {
+        "rule_version": 1,
+        "status": "approved",
+        "source_verified": true,
+        "verified_by": "DodgeTax sprint team",
+        "verified_date": "2026-02-21",
+        "last_reviewed": "2026-02-21",
+        "effective_date": "2019-07-01",
+        "sunset_date": null,
+        "sunset_note": null,
+        "effective_date_note": "4% rate effective July 1, 2019 per Laws 2019, ch. 270"
+      },
+      "documentation_required": [
+        {
+          "name": "Dealer purchase agreement showing trade-in vehicle and trade-in allowance amount",
+          "mandatory": true,
+          "acceptable_alternatives": [],
+          "notes": "Trade-in allowance must be documented as a reduction in price, not a separate transaction"
+        }
+      ],
+      "eligibility_conditions": {
+        "operator": "AND",
+        "rules": [
+          {
+            "field": "transaction.has_trade_in",
+            "equals": true,
+            "label": "Buyer is trading in a vehicle"
+          },
+          {
+            "field": "transaction.trade_in_allowance_amount",
+            "greater_than": 0,
+            "label": "Dealer grants a positive trade-in allowance"
+          },
+          {
+            "field": "transaction.is_dealer_sale",
+            "equals": true,
+            "label": "Purchase is from a licensed dealer"
+          }
+        ],
+        "clarifying_questions": [
+          {
+            "sequence": 1,
+            "field": "transaction.has_trade_in",
+            "question": "Is the buyer trading in a vehicle as part of this transaction?"
+          },
+          {
+            "sequence": 2,
+            "field": "transaction.trade_in_allowance_amount",
+            "question": "What is the trade-in allowance amount granted by the dealer?"
+          }
+        ]
+      },
+      "ineligibility_conditions": {
+        "operator": "OR",
+        "rules": [
+          {
+            "field": "transaction.has_trade_in",
+            "equals": false,
+            "label": "No trade-in vehicle"
+          },
+          {
+            "field": "transaction.trade_in_allowance_amount",
+            "equals": 0,
+            "label": "No allowance granted"
+          }
+        ]
+      },
+      "calculation": {
+        "type": "deduction_from_price",
+        "statutory_order": 1,
+        "formula": "Net taxable price = Price paid \u2212 Trade-in allowance; MVET = 4% \u00d7 Net taxable price",
+        "cap": null,
+        "applies_to": "taxable_price",
+        "notes": [
+          "Deduction is the allowance granted, not necessarily the wholesale or FMV of the trade-in",
+          "If net price is zero or negative, no MVET owed"
+        ],
+        "example": "Vehicle price $25,000; trade-in allowance $8,000; net taxable = $17,000; MVET = $680"
+      },
+      "flat_amount": null
+    },
+    {
+      "id": "NM-007",
+      "name": "Out-of-State Tax Credit (Previously Taxed Vehicle)",
+      "short_name": "out_of_state_tax_credit",
+      "frequency_rank": 7,
+      "category": "credit_against_mvet",
+      "calculation_type": "credit_against_tax",
+      "cap_amount": null,
+      "applies_to": [
+        "individual",
+        "entity"
+      ],
+      "application_order": 5,
+      "application_order_note": "Applied after MVET calculated \u2014 credit for qualifying tax paid in another state",
+      "stackable_with": [
+        "NM-001",
+        "NM-002",
+        "NM-006"
+      ],
+      "mutually_exclusive_with": [],
+      "clarifying_question": "Was a state sales tax, use tax, compensating tax, or similar excise tax paid in another state on this same vehicle, and is the buyer now registering it in New Mexico?",
+      "statutory_citations": [
+        "NMSA 1978 \u00a77-14-7.1 (out-of-state tax credit)"
+      ],
+      "regulation_citations": [],
+      "confidence_base_score": 0.85,
+      "confidence_rubric_basis": "Statutory credit, requires documentation of prior tax payment, amount limited to actual tax paid",
+      "submission_form": "MVD title application with out-of-state tax receipt",
+      "submission_form_url": "https://www.mvd.newmexico.gov/forms/",
+      "forms_index": [
+        "Out-of-state tax receipt or proof of payment",
+        "MVD title application"
+      ],
+      "metadata": {
+        "rule_version": 1,
+        "status": "approved",
+        "source_verified": true,
+        "verified_by": "DodgeTax sprint team",
+        "verified_date": "2026-02-21",
+        "last_reviewed": "2026-02-21",
+        "effective_date": "1988-01-01",
+        "sunset_date": null,
+        "sunset_note": null,
+        "effective_date_note": null
+      },
+      "documentation_required": [
+        {
+          "name": "Receipt or official documentation showing gross receipts, sales, compensating, or similar tax paid in the other state on the same vehicle",
+          "mandatory": true,
+          "acceptable_alternatives": [
+            "Out-of-state title showing tax paid",
+            "Dealer tax receipt from originating state",
+            "State-issued tax payment confirmation"
+          ],
+          "notes": "Must be for the same vehicle. Credit limited to amount actually paid \u2014 will not create a refund if out-of-state tax exceeds NM MVET"
+        }
+      ],
+      "eligibility_conditions": {
+        "operator": "AND",
+        "rules": [
+          {
+            "field": "transaction.out_of_state_tax_paid",
+            "equals": true,
+            "label": "Sales, use, compensating, or similar tax paid in another state on same vehicle"
+          },
+          {
+            "field": "vehicle.previously_titled_out_of_state",
+            "equals": true,
+            "label": "Vehicle previously titled or purchased in another state"
+          },
+          {
+            "field": "transaction.nm_mvet_owed",
+            "greater_than": 0,
+            "label": "NM MVET is otherwise owed on this transaction"
+          }
+        ],
+        "clarifying_questions": [
+          {
+            "sequence": 1,
+            "field": "transaction.out_of_state_tax_paid",
+            "question": "Was any state sales tax, use tax, or motor vehicle excise tax paid on this vehicle in another state?"
+          },
+          {
+            "sequence": 2,
+            "field": "transaction.out_of_state_tax_amount",
+            "question": "What was the dollar amount of tax paid in the other state?"
+          }
+        ]
+      },
+      "ineligibility_conditions": {
+        "operator": "OR",
+        "rules": [
+          {
+            "field": "transaction.out_of_state_tax_paid",
+            "equals": false,
+            "label": "No out-of-state tax paid"
+          },
+          {
+            "field": "transaction.nm_mvet_owed",
+            "equals": 0,
+            "label": "No NM MVET owed (full exemption applies \u2014 credit not needed)"
+          }
+        ]
+      },
+      "calculation": {
+        "type": "credit_against_tax",
+        "statutory_order": 5,
+        "formula": "NM MVET due = MAX(0, NM MVET calculated \u2212 Out-of-state tax paid)",
+        "cap": null,
+        "applies_to": "mvet_calculated",
+        "notes": [
+          "Credit cannot exceed NM MVET owed \u2014 no refund if out-of-state tax is greater",
+          "Must be same vehicle \u2014 not transferable across vehicles"
+        ],
+        "example": "Vehicle NM MVET = $800; TX tax previously paid = $600; NM MVET due = $200"
+      },
+      "flat_amount": null
+    },
+    {
+      "id": "NM-008",
+      "name": "Domicile Change \u2014 Vehicle Acquired Out of State 30+ Days Before Move",
+      "short_name": "domicile_change_out_of_state",
+      "frequency_rank": 8,
+      "category": "full_exemption_domicile",
+      "calculation_type": "zero_rate",
+      "cap_amount": null,
+      "applies_to": [
+        "individual"
+      ],
+      "application_order": 1,
+      "application_order_note": "Full MVET exemption \u2014 \u00a77-14-6(A) \u2014 vehicle must be acquired 30+ days BEFORE establishing NM domicile and for personal use",
+      "stackable_with": [
+        "NM-007"
+      ],
+      "mutually_exclusive_with": [],
+      "clarifying_question": "Did the buyer acquire this vehicle outside of New Mexico 30 or more days before establishing a New Mexico domicile (moving to NM), and was it acquired for personal use?",
+      "statutory_citations": [
+        "NMSA 1978 \u00a77-14-6(A)"
+      ],
+      "regulation_citations": [],
+      "confidence_base_score": 0.83,
+      "confidence_rubric_basis": "Statutory, timing condition (30-day rule) requires documentation to establish acquisition date vs domicile date",
+      "submission_form": "MVD title application with supporting date documentation",
+      "submission_form_url": "https://www.mvd.newmexico.gov/forms/",
+      "forms_index": [
+        "Out-of-state purchase agreement or title showing acquisition date",
+        "Proof of NM domicile establishment date"
+      ],
+      "metadata": {
+        "rule_version": 1,
+        "status": "approved",
+        "source_verified": true,
+        "verified_by": "DodgeTax sprint team",
+        "verified_date": "2026-02-21",
+        "last_reviewed": "2026-02-21",
+        "effective_date": "1988-01-01",
+        "sunset_date": null,
+        "sunset_note": null,
+        "effective_date_note": null
+      },
+      "documentation_required": [
+        {
+          "name": "Out-of-state vehicle purchase agreement, title, or bill of sale showing acquisition date",
+          "mandatory": true,
+          "acceptable_alternatives": [
+            "Out-of-state registration showing initial registration date"
+          ],
+          "notes": "Must establish vehicle was acquired 30+ days before NM domicile"
+        },
+        {
+          "name": "Documentation of NM domicile establishment date (NM lease, utility hookup, employment start date, etc.)",
+          "mandatory": true,
+          "acceptable_alternatives": [
+            "NM driver's license issuance date",
+            "NM voter registration date",
+            "Signed lease agreement"
+          ],
+          "notes": "Establishes date buyer became NM domiciliary"
+        }
+      ],
+      "eligibility_conditions": {
+        "operator": "AND",
+        "rules": [
+          {
+            "field": "transaction.vehicle_acquisition_location",
+            "not_equals": "new_mexico",
+            "label": "Vehicle acquired outside of New Mexico"
+          },
+          {
+            "field": "transaction.days_between_acquisition_and_nm_domicile",
+            "greater_than_or_equal": 30,
+            "label": "Vehicle acquired 30 or more days before NM domicile established"
+          },
+          {
+            "field": "transaction.acquired_for_personal_use",
+            "equals": true,
+            "label": "Vehicle acquired for personal use"
+          },
+          {
+            "field": "buyer.is_establishing_nm_domicile",
+            "equals": true,
+            "label": "Buyer is a new NM domiciliary"
+          }
+        ],
+        "clarifying_questions": [
+          {
+            "sequence": 1,
+            "field": "buyer.is_establishing_nm_domicile",
+            "question": "Is the buyer establishing New Mexico as their new domicile (state of primary residence)?"
+          },
+          {
+            "sequence": 2,
+            "field": "transaction.vehicle_acquisition_date",
+            "question": "On what date was the vehicle purchased/acquired outside of NM?"
+          },
+          {
+            "sequence": 3,
+            "field": "buyer.nm_domicile_establishment_date",
+            "question": "On what date did the buyer establish NM domicile?"
+          },
+          {
+            "sequence": 4,
+            "field": "transaction.acquired_for_personal_use",
+            "question": "Was the vehicle acquired for personal use (not business/commercial)?"
+          }
+        ]
+      },
+      "ineligibility_conditions": {
+        "operator": "OR",
+        "rules": [
+          {
+            "field": "transaction.days_between_acquisition_and_nm_domicile",
+            "less_than": 30,
+            "label": "Vehicle acquired less than 30 days before establishing NM domicile"
+          },
+          {
+            "field": "transaction.acquired_for_personal_use",
+            "equals": false,
+            "label": "Vehicle not acquired for personal use"
+          }
+        ]
+      },
+      "calculation": {
+        "type": "zero_rate",
+        "statutory_order": 1,
+        "formula": "MVET = $0",
+        "cap": null,
+        "applies_to": "full_tax_amount",
+        "notes": [
+          "If vehicle was acquired fewer than 30 days before domicile change, MVET applies; out-of-state credit under NM-007 may offset"
+        ],
+        "example": null
+      },
+      "flat_amount": null
+    },
+    {
+      "id": "NM-009",
+      "name": "Native American \u2014 Tribal Member Purchase on Tribal Land",
+      "short_name": "native_american_tribal",
+      "frequency_rank": 9,
+      "category": "full_exemption_sovereign",
+      "calculation_type": "zero_rate",
+      "cap_amount": null,
+      "applies_to": [
+        "individual"
+      ],
+      "application_order": 1,
+      "application_order_note": "Based on tribal sovereignty \u2014 MVET generally not applicable to tribal member purchases on tribal territory; flag for manual review due to fact-specific jurisdictional analysis",
+      "stackable_with": [],
+      "mutually_exclusive_with": [],
+      "clarifying_question": "Is the buyer a Native American tribal member, and is the vehicle purchase taking place on tribal land or reservation land of their tribe?",
+      "statutory_citations": [
+        "Federal tribal sovereignty principles",
+        "NMSA 1978 \u00a77-14-6"
+      ],
+      "regulation_citations": [
+        "NM Taxation & Revenue Department tribal tax guidance"
+      ],
+      "confidence_base_score": 0.62,
+      "confidence_rubric_basis": "Fact-specific sovereign immunity analysis; location of transaction and tribal membership both required; recommend manual review",
+      "submission_form": "MVD title application; recommend consulting NM TRD or tribal tax authority",
+      "submission_form_url": "https://www.tax.newmexico.gov/",
+      "forms_index": [
+        "Tribal enrollment card",
+        "Documentation of transaction location on tribal land"
+      ],
+      "metadata": {
+        "rule_version": 1,
+        "status": "approved",
+        "source_verified": true,
+        "verified_by": "DodgeTax sprint team",
+        "verified_date": "2026-02-21",
+        "last_reviewed": "2026-02-21",
+        "effective_date": null,
+        "sunset_date": null,
+        "sunset_note": null,
+        "effective_date_note": "Based on ongoing federal sovereign immunity doctrine \u2014 not a fixed NMSA enactment date"
+      },
+      "documentation_required": [
+        {
+          "name": "Tribal enrollment card or Certificate of Degree of Indian Blood (CDIB)",
+          "mandatory": true,
+          "acceptable_alternatives": [],
+          "notes": "Establishes tribal membership"
+        },
+        {
+          "name": "Documentation that transaction occurred on tribal land",
+          "mandatory": true,
+          "acceptable_alternatives": [
+            "Dealer address on tribal land",
+            "Bill of sale showing tribal territory address"
+          ],
+          "notes": "Both the buyer's tribal membership AND the transaction location on tribal land are required \u2014 vehicle delivered or purchased outside tribal territory does not qualify"
+        }
+      ],
+      "eligibility_conditions": {
+        "operator": "AND",
+        "rules": [
+          {
+            "field": "buyer.tribal_member",
+            "equals": true,
+            "label": "Buyer is enrolled tribal member"
+          },
+          {
+            "field": "transaction.location_on_tribal_land",
+            "equals": true,
+            "label": "Transaction occurs on tribal/reservation land"
+          },
+          {
+            "field": "transaction.tribal_land_matches_buyer_tribe",
+            "equals": true,
+            "label": "Tribal land is land of buyer's tribe"
+          }
+        ],
+        "clarifying_questions": [
+          {
+            "sequence": 1,
+            "field": "buyer.tribal_member",
+            "question": "Is the buyer an enrolled member of a federally recognized tribe?"
+          },
+          {
+            "sequence": 2,
+            "field": "transaction.location_on_tribal_land",
+            "question": "Is the vehicle being purchased/delivered on the tribal land of the buyer's tribe?"
+          }
+        ]
+      },
+      "ineligibility_conditions": {
+        "operator": "OR",
+        "rules": [
+          {
+            "field": "transaction.location_on_tribal_land",
+            "equals": false,
+            "label": "Transaction off tribal land \u2014 MVET applies"
+          },
+          {
+            "field": "buyer.tribal_member",
+            "equals": false,
+            "label": "Buyer is not a tribal member"
+          }
+        ]
+      },
+      "calculation": {
+        "type": "zero_rate",
+        "statutory_order": 1,
+        "formula": "MVET = $0 (sovereign immunity applies)",
+        "cap": null,
+        "applies_to": "full_tax_amount",
+        "notes": [
+          "ALWAYS flag for manual review \u2014 jurisdictional analysis required",
+          "Off-reservation purchase by tribal member DOES NOT qualify",
+          "Consult NM TRD tribal liaison if uncertain"
+        ],
+        "example": null
+      },
+      "flat_amount": null
+    }
+  ]
+}

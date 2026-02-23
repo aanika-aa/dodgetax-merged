@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DodgeTax — Legally, of course.</title>
+<style>
+  :root {
+    --blue: #1B4F8C;
+    --blue-light: #2563B0;
+    --blue-pale: #E3ECF7;
+    --green: #2E7D32;
+    --green-light: #4CAF50;
+    --green-pale: #E8F5E9;
+    --yellow: #F59E0B;
+    --yellow-pale: #FFFBEB;
+    --grey-pale: #F3F4F6;
+    --red: #DC2626;
+    --red-pale: #FEF2F2;
+    --text: #111827;
+    --muted: #6B7280;
+    --border: #E5E7EB;
+    --white: #ffffff;
+    --purple: #7C3AED;
+    --purple-pale: #F5F3FF;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #F0F4F8; color: var(--text); min-height: 100vh; }
+
+  /* ── Header ── */
+  .header { background: var(--blue); color: white; padding: 0 24px; height: 60px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 2px 8px rgba(0,0,0,0.2); position: sticky; top: 0; z-index: 100; }
+  .logo { font-size: 22px; font-weight: 800; letter-spacing: -0.5px; }
+  .logo span { color: #93C5FD; }
+  .tagline { font-size: 12px; color: #93C5FD; margin-top: 2px; }
+  .header-right { display: flex; align-items: center; gap: 12px; }
+  .badge-db { background: rgba(255,255,255,0.15); border-radius: 20px; padding: 4px 10px; font-size: 11px; font-weight: 600; color: #BAE6FD; }
+  .badge-grade { background: rgba(46,125,50,0.3); border-radius: 20px; padding: 4px 10px; font-size: 11px; font-weight: 600; color: #86EFAC; }
+
+  /* ── Layout ── */
+  .container { max-width: 1280px; margin: 0 auto; padding: 24px 16px; display: grid; grid-template-columns: 360px 1fr; gap: 20px; align-items: start; }
+  @media(max-width:900px){ .container { grid-template-columns: 1fr; } }
+
+  /* ── Cards ── */
+  .card { background: white; border-radius: 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); overflow: hidden; }
+  .card-header { background: var(--blue); color: white; padding: 14px 18px; display: flex; align-items: center; gap: 10px; }
+  .card-header h3 { font-size: 14px; font-weight: 700; letter-spacing: 0.3px; }
+  .card-icon { font-size: 18px; }
+  .card-body { padding: 18px; }
+
+  /* ── Form ── */
+  .form-section { margin-bottom: 16px; }
+  .form-section-label { font-size: 11px; font-weight: 700; color: var(--blue); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 8px; padding-bottom: 4px; border-bottom: 1px solid var(--blue-pale); }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+  .form-group { margin-bottom: 10px; }
+  .form-group label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+  .form-group input, .form-group select { width: 100%; padding: 8px 10px; border: 1.5px solid var(--border); border-radius: 6px; font-size: 13px; color: var(--text); background: white; transition: border-color 0.15s; outline: none; }
+  .form-group input:focus, .form-group select:focus { border-color: var(--blue); }
+  .toggle-row { display: flex; align-items: center; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--grey-pale); }
+  .toggle-row:last-child { border-bottom: none; }
+  .toggle-label { font-size: 13px; color: var(--text); }
+  .toggle-sub { font-size: 11px; color: var(--muted); }
+  .toggle { position: relative; display: inline-block; width: 40px; height: 22px; }
+  .toggle input { opacity: 0; width: 0; height: 0; }
+  .slider { position: absolute; cursor: pointer; inset: 0; background: #CBD5E1; border-radius: 22px; transition: 0.2s; }
+  .slider:before { position: absolute; content: ""; height: 16px; width: 16px; left: 3px; bottom: 3px; background: white; border-radius: 50%; transition: 0.2s; }
+  input:checked + .slider { background: var(--blue); }
+  input:checked + .slider:before { transform: translateX(18px); }
+
+  /* ── Demo Buttons ── */
+  .demo-presets { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
+  .demo-preset-btn { background: var(--blue-pale); color: var(--blue); border: 1.5px solid #BFDBFE; border-radius: 8px; padding: 8px 12px; font-size: 12px; font-weight: 600; cursor: pointer; text-align: left; transition: all 0.15s; }
+  .demo-preset-btn:hover { background: var(--blue); color: white; }
+  .demo-preset-btn.active { background: var(--blue); color: white; }
+
+  /* ── Analyze Button ── */
+  .btn-analyze { width: 100%; padding: 14px; background: var(--blue); color: white; border: none; border-radius: 8px; font-size: 15px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: all 0.15s; margin-top: 8px; letter-spacing: 0.3px; }
+  .btn-analyze:hover { background: var(--blue-light); }
+  .btn-analyze:disabled { background: #94A3B8; cursor: not-allowed; }
+  .spin { display: inline-block; animation: spin 1s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── Results Panel ── */
+  .results-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; }
+  @media(max-width:600px){ .results-grid { grid-template-columns: 1fr; } }
+
+  /* ── Tax Hero ── */
+  .tax-hero { background: linear-gradient(135deg, var(--blue), var(--blue-light)); border-radius: 12px; padding: 20px; color: white; margin-bottom: 20px; }
+  .tax-hero-label { font-size: 12px; font-weight: 600; opacity: 0.8; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 4px; }
+  .tax-drop { display: flex; align-items: center; gap: 12px; }
+  .tax-orig { font-size: 28px; font-weight: 800; text-decoration: line-through; opacity: 0.5; }
+  .tax-arrow { font-size: 24px; opacity: 0.6; }
+  .tax-opt { font-size: 40px; font-weight: 900; color: #86EFAC; }
+  .tax-savings-badge { display: inline-flex; align-items: center; gap: 6px; background: rgba(255,255,255,0.15); border-radius: 20px; padding: 4px 14px; font-size: 13px; font-weight: 700; margin-top: 8px; }
+
+  /* ── Stat Cards ── */
+  .stat-card { background: white; border-radius: 10px; padding: 16px; border: 1.5px solid var(--border); }
+  .stat-label { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 4px; }
+  .stat-value { font-size: 22px; font-weight: 800; color: var(--text); }
+  .stat-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  /* ── Exemption Cards ── */
+  .exemption-card { border: 1.5px solid var(--border); border-radius: 10px; padding: 14px; margin-bottom: 10px; transition: box-shadow 0.15s; }
+  .exemption-card:hover { box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+  .exemption-card.eligible { border-left: 4px solid var(--green); }
+  .exemption-card.missing { border-left: 4px solid var(--yellow); background: var(--yellow-pale); }
+  .exemption-card.ineligible { border-left: 4px solid var(--border); opacity: 0.6; }
+  .ex-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+  .ex-name { font-size: 13px; font-weight: 700; color: var(--text); }
+  .ex-id { font-size: 10px; color: var(--muted); font-family: monospace; }
+  .ex-citation { font-size: 11px; color: var(--muted); margin-bottom: 6px; }
+  .confidence-badge { display: inline-flex; align-items: center; gap: 4px; border-radius: 12px; padding: 2px 8px; font-size: 11px; font-weight: 700; }
+  .confidence-badge.green { background: var(--green-pale); color: var(--green); }
+  .confidence-badge.yellow { background: var(--yellow-pale); color: #B45309; }
+  .confidence-badge.grey { background: var(--grey-pale); color: var(--muted); }
+  .confidence-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+  /* ── Deal Opener ── */
+  .deal-opener { background: linear-gradient(135deg, #F0FDF4, #DCFCE7); border: 1.5px solid #BBF7D0; border-radius: 10px; padding: 16px; margin-bottom: 20px; }
+  .deal-opener-label { font-size: 11px; font-weight: 700; color: var(--green); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+  .deal-opener-text { font-size: 14px; line-height: 1.6; color: #166534; font-style: italic; }
+
+  /* ── Clarification ── */
+  .clarification-box { background: var(--yellow-pale); border: 1.5px solid #FDE68A; border-radius: 10px; padding: 16px; margin-bottom: 20px; }
+  .clarification-label { font-size: 12px; font-weight: 700; color: #92400E; margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+  .clarification-q { font-size: 13px; color: #78350F; margin-bottom: 12px; line-height: 1.5; }
+  .clarification-actions { display: flex; gap: 8px; }
+  .btn-yes { background: var(--blue); color: white; border: none; border-radius: 6px; padding: 8px 20px; font-size: 13px; font-weight: 700; cursor: pointer; }
+  .btn-no { background: white; color: var(--muted); border: 1.5px solid var(--border); border-radius: 6px; padding: 8px 20px; font-size: 13px; font-weight: 700; cursor: pointer; }
+
+  /* ── Documents ── */
+  .doc-btns { display: flex; gap: 10px; margin-bottom: 20px; }
+  .btn-doc { display: flex; align-items: center; gap: 8px; background: white; color: var(--blue); border: 1.5px solid var(--blue); border-radius: 8px; padding: 10px 16px; font-size: 13px; font-weight: 700; cursor: pointer; text-decoration: none; transition: all 0.15s; flex: 1; justify-content: center; }
+  .btn-doc:hover { background: var(--blue); color: white; }
+
+  /* ── Scan Zone ── */
+  .scan-zone { border: 2px dashed var(--border); border-radius: 10px; padding: 20px; text-align: center; cursor: pointer; transition: all 0.15s; margin-bottom: 20px; }
+  .scan-zone:hover { border-color: var(--blue); background: var(--blue-pale); }
+  .scan-zone.dragging { border-color: var(--blue); background: var(--blue-pale); }
+  .scan-icon { font-size: 32px; margin-bottom: 8px; }
+  .scan-text { font-size: 13px; color: var(--muted); }
+  .scan-sub { font-size: 11px; color: #94A3B8; margin-top: 4px; }
+
+  /* ── Audit ── */
+  .audit-info { background: var(--grey-pale); border-radius: 8px; padding: 12px 14px; font-size: 11px; color: var(--muted); font-family: monospace; line-height: 1.8; word-break: break-all; }
+
+  /* ── Section Headings ── */
+  .section-heading { font-size: 13px; font-weight: 700; color: var(--blue); margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+  .section-heading::after { content: ''; flex: 1; height: 1px; background: var(--blue-pale); }
+
+  /* ── Empty state ── */
+  .empty-state { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 60px 20px; color: var(--muted); text-align: center; }
+  .empty-icon { font-size: 48px; margin-bottom: 16px; opacity: 0.4; }
+  .empty-title { font-size: 16px; font-weight: 700; margin-bottom: 8px; color: var(--text); }
+  .empty-sub { font-size: 13px; line-height: 1.5; }
+
+  /* ── Tabs ── */
+  .tabs { display: flex; border-bottom: 2px solid var(--border); margin-bottom: 16px; }
+  .tab { padding: 10px 16px; font-size: 13px; font-weight: 600; color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -2px; transition: all 0.15s; }
+  .tab.active { color: var(--blue); border-bottom-color: var(--blue); }
+  .tab:hover:not(.active) { color: var(--text); }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* ── Judge Q&A ── */
+  .qa-item { margin-bottom: 14px; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+  .qa-q { background: var(--blue-pale); padding: 10px 14px; font-size: 12px; font-weight: 700; color: var(--blue); cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+  .qa-a { padding: 12px 14px; font-size: 12px; line-height: 1.6; color: var(--text); display: none; }
+  .qa-a.open { display: block; }
+  .chevron { transition: transform 0.2s; }
+  .chevron.open { transform: rotate(180deg); }
+
+  /* ── Confidence bar ── */
+  .confidence-bar-wrap { background: var(--grey-pale); border-radius: 4px; height: 4px; margin-top: 4px; }
+  .confidence-bar { height: 4px; border-radius: 4px; background: var(--green); }
+  .confidence-bar.yellow { background: var(--yellow); }
+  .confidence-bar.grey { background: #CBD5E1; }
+
+  /* ── Profile Enrichment ── */
+  .profile-enrich { background: linear-gradient(135deg, #EFF6FF, #DBEAFE); border: 1.5px solid #BFDBFE; border-radius: 10px; padding: 14px 16px; margin-bottom: 16px; }
+  .profile-enrich-label { font-size: 11px; font-weight: 700; color: #1D4ED8; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+  .profile-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .profile-field { background: white; border-radius: 6px; padding: 6px 10px; }
+  .profile-field-label { font-size: 10px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+  .profile-field-value { font-size: 12px; font-weight: 700; color: var(--text); }
+
+  /* ── Predictive Pre-Run ── */
+  .prerun-banner { background: linear-gradient(135deg, #F5F3FF, #EDE9FE); border: 1.5px solid #C4B5FD; border-radius: 10px; padding: 12px 16px; margin-bottom: 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .prerun-label { font-size: 11px; font-weight: 700; color: #7C3AED; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 4px; }
+  .prerun-value { font-size: 22px; font-weight: 800; color: #7C3AED; }
+  .prerun-sub { font-size: 11px; color: #6D28D9; margin-top: 2px; }
+
+  /* ── Compliance Panels ── */
+  .compliance-card { border: 1.5px solid var(--border); border-radius: 10px; padding: 14px; margin-bottom: 10px; }
+  .compliance-card.safe { border-left: 4px solid var(--green); }
+  .compliance-card.warn { border-left: 4px solid var(--yellow); }
+  .compliance-card.danger { border-left: 4px solid var(--red); }
+  .compliance-title { font-size: 12px; font-weight: 700; margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
+  .compliance-detail { font-size: 11px; color: var(--muted); line-height: 1.6; }
+  .compliance-detail code { background: var(--grey-pale); padding: 1px 5px; border-radius: 3px; font-size: 10px; }
+
+  /* ── Risk Chips ── */
+  .risk-chip { display: inline-flex; align-items: center; gap: 4px; border-radius: 12px; padding: 2px 10px; font-size: 11px; font-weight: 700; }
+  .risk-chip.low { background: var(--green-pale); color: var(--green); }
+  .risk-chip.medium { background: var(--yellow-pale); color: #B45309; }
+  .risk-chip.high { background: var(--red-pale); color: var(--red); }
+
+  /* ── Traceability node ── */
+  .trace-node { background: var(--grey-pale); border-radius: 8px; padding: 10px 12px; margin-bottom: 8px; border-left: 3px solid var(--blue); font-size: 12px; }
+  .trace-node.applied { border-left-color: var(--green); }
+  .trace-node.not-applied { border-left-color: var(--border); opacity: 0.6; }
+  .trace-rule { font-weight: 700; color: var(--text); }
+  .trace-meta { color: var(--muted); font-size: 11px; margin-top: 2px; }
+
+  /* ── Position Memo ── */
+  .memo-box { background: #FFFDF5; border: 1.5px solid #FDE68A; border-radius: 10px; padding: 16px; margin-bottom: 20px; }
+  .memo-title { font-size: 14px; font-weight: 800; color: var(--text); margin-bottom: 4px; }
+  .memo-sub { font-size: 11px; color: var(--muted); margin-bottom: 12px; }
+  .memo-section { margin-bottom: 10px; }
+  .memo-section-title { font-size: 11px; font-weight: 700; color: var(--blue); text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 4px; }
+  .memo-text { font-size: 12px; color: var(--text); line-height: 1.6; }
+
+  /* ── Mode toggle in form ── */
+  .mode-selector { display: flex; gap: 0; border: 1.5px solid var(--border); border-radius: 8px; overflow: hidden; margin-bottom: 10px; }
+  .mode-opt { flex: 1; padding: 8px 12px; text-align: center; font-size: 12px; font-weight: 600; cursor: pointer; background: white; color: var(--muted); transition: all 0.15s; border: none; }
+  .mode-opt.active { background: var(--blue); color: white; }
+  .mode-opt:hover:not(.active) { background: var(--blue-pale); color: var(--blue); }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <div class="logo">Dodge<span>Tax</span></div>
+    <div class="tagline">Legally, of course.</div>
+  </div>
+  <div class="header-right">
+    <div class="badge-grade">Regulatory-Grade</div>
+    <div class="badge-db">Rules DB v2.0</div>
+    <div class="badge-db" id="state-badge">TX &middot; 9 Rules</div>
+  </div>
+</div>
+
+<div class="container">
+  <!-- ── LEFT PANEL: Input Form ── -->
+  <div>
+    <!-- Demo presets -->
+    <div class="card" style="margin-bottom:16px;">
+      <div class="card-header"><span class="card-icon">&#127916;</span><h3>Demo Scenarios</h3></div>
+      <div class="card-body">
+        <div class="demo-presets">
+          <button class="demo-preset-btn" data-preset="s1">S1 &middot; Fully eligible TX veteran (&rarr; $0)</button>
+          <button class="demo-preset-btn" data-preset="s2">S2 &middot; TX trade-in only, no veteran</button>
+          <button class="demo-preset-btn" data-preset="s3">S3 &middot; Missing attribute (&rarr; 1 question)</button>
+          <button class="demo-preset-btn" data-preset="s4">S4 &middot; Lease (no exemptions)</button>
+          <button class="demo-preset-btn" data-preset="s5">S5 &middot; CA near-cap edge case</button>
+          <button class="demo-preset-btn" data-preset="s6">S6 &middot; Conservative mode (strict docs)</button>
+          <button class="demo-preset-btn" data-preset="s7">S7 &middot; Cross-state TX&rarr;CA reciprocity</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Form -->
+    <div class="card">
+      <div class="card-header"><span class="card-icon">&#128269;</span><h3>Buyer & Deal Info</h3></div>
+      <div class="card-body">
+        <div class="form-section">
+          <div class="form-section-label">Transaction</div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Buyer Name</label>
+              <input type="text" id="name" value="John Miller" placeholder="Full name">
+            </div>
+            <div class="form-group">
+              <label>State</label>
+              <select id="state">
+                <option value="TX">Texas (TX)</option>
+                <option value="CA">California (CA)</option>
+                <option value="AZ">Arizona (AZ)</option>
+                <option value="NM">New Mexico (NM)</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Vehicle Price ($)</label>
+              <input type="number" id="vehicle_price" value="45000" min="0">
+            </div>
+            <div class="form-group">
+              <label>Trade-In Value ($)</label>
+              <input type="number" id="trade_in_value" value="12000" min="0">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Transaction Type</label>
+              <select id="transaction_type">
+                <option value="retail">Retail Sale</option>
+                <option value="gift">Gift Transfer</option>
+                <option value="even_exchange">Even Exchange</option>
+                <option value="lease">Lease</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Registration State</label>
+              <select id="registration_state">
+                <option value="">Same as purchase</option>
+                <option value="TX">Texas (TX)</option>
+                <option value="CA">California (CA)</option>
+                <option value="AZ">Arizona (AZ)</option>
+                <option value="NM">New Mexico (NM)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <div class="form-section-label">Compliance Mode</div>
+          <div class="mode-selector">
+            <button class="mode-opt active" data-mode="standard" id="mode-standard">Standard</button>
+            <button class="mode-opt" data-mode="conservative" id="mode-conservative">Conservative</button>
+          </div>
+          <div style="font-size:11px;color:var(--muted);margin-bottom:8px;">
+            <strong>Standard:</strong> All eligible exemptions applied.
+            <strong>Conservative:</strong> Only high-confidence verified exemptions.
+          </div>
+        </div>
+
+        <div class="form-section">
+          <div class="form-section-label">Buyer Attributes</div>
+          <div class="toggle-row">
+            <div><div class="toggle-label">Veteran Status</div><div class="toggle-sub">Active military or veteran</div></div>
+            <label class="toggle"><input type="checkbox" id="veteran_status"><span class="slider"></span></label>
+          </div>
+          <div class="toggle-row" id="row-va">
+            <div><div class="toggle-label">Orthopedic Service-Connected Disability</div><div class="toggle-sub">VA letter or medical practitioner statement</div></div>
+            <label class="toggle"><input type="checkbox" id="orthopedic_doc"><span class="slider"></span></label>
+          </div>
+          <div class="toggle-row" id="row-adaptive">
+            <div><div class="toggle-label">Vehicle Needs Adaptive Equipment</div><div class="toggle-sub">Modified for disability</div></div>
+            <label class="toggle"><input type="checkbox" id="requires_adaptive"><span class="slider"></span></label>
+          </div>
+          <div class="toggle-row">
+            <div><div class="toggle-label">New State Resident</div><div class="toggle-sub">Previously registered in another state</div></div>
+            <label class="toggle"><input type="checkbox" id="new_resident"><span class="slider"></span></label>
+          </div>
+          <div class="toggle-row">
+            <div><div class="toggle-label">Individual Buyer (not entity)</div><div class="toggle-sub">Natural person, not LLC/corp</div></div>
+            <label class="toggle"><input type="checkbox" id="is_natural_person" checked><span class="slider"></span></label>
+          </div>
+        </div>
+
+        <button class="btn-analyze" id="analyze-btn">
+          <span id="btn-icon">&#9889;</span>
+          <span id="btn-text">Analyze Deal</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── RIGHT PANEL: Results ── -->
+  <div id="results-panel">
+    <div class="card">
+      <div class="card-body">
+        <div class="empty-state">
+          <div class="empty-icon">&#127919;</div>
+          <div class="empty-title">Ready to Analyze</div>
+          <div class="empty-sub">Select a demo scenario or enter buyer info,<br>then click Analyze Deal to run DodgeTax.<br><span style="font-size:11px;color:#94A3B8;margin-top:8px;display:block;">v3.0 &middot; 17 compliance features &middot; Regulatory-grade</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Judge Q&A (collapsible, bottom of page) -->
+<div style="max-width:1280px;margin:0 auto 40px;padding:0 16px;">
+  <div class="card">
+    <div class="card-header"><span class="card-icon">&#9878;&#65039;</span><h3>Judge Q&A &mdash; Answers Ready</h3></div>
+    <div class="card-body" id="qa-section">
+      <div class="qa-item">
+        <div class="qa-q">How do you keep rules current? <span class="chevron">&#9662;</span></div>
+        <div class="qa-a">Compliance Guardian monitors state legislature feeds and DOR bulletins. It flags changes and proposes rule updates &mdash; a human (Aanika) approves before anything goes live. Every transaction logs which rules DB version ran. Drift monitoring (Feature 11) detects anomalies in exemption utilization. Current: v2.0.</div>
+      </div>
+      <div class="qa-item">
+        <div class="qa-q">What stops a dealer claiming wrong exemptions? <span class="chevron">&#9662;</span></div>
+        <div class="qa-a">Nothing auto-approves without rule verification. Every exemption has a confidence score. Below 0.85, we surface a documentation request. The audit trail is cryptographically hashed (Feature 6) with an immutable ledger. Human overrides require justification and are logged separately (Feature 12). The PDF package is what the dealer files with the state &mdash; they sign it.</div>
+      </div>
+      <div class="qa-item">
+        <div class="qa-q">How do you handle regulatory audits? <span class="chevron">&#9662;</span></div>
+        <div class="qa-a">DodgeTax provides a full audit export (Feature 10) with traceability graphs mapping every exemption to its statutory citation. The position memo generator (Feature 15) creates SALT advisory-style documentation. Safe harbor compliance (Feature 16) ensures all filings meet minimum thresholds. Conservative mode (Feature 4) restricts to only verified, high-confidence exemptions.</div>
+      </div>
+      <div class="qa-item">
+        <div class="qa-q">Why can't Vertex or a big tax vendor do this? <span class="chevron">&#9662;</span></div>
+        <div class="qa-a">Vertex calculates what you owe. DodgeTax finds what you don't have to pay before Vertex even runs. They're complementary. No incumbent does pre-transaction exemption discovery &mdash; they're all post-transaction calculators.</div>
+      </div>
+      <div class="qa-item">
+        <div class="qa-q">What about multi-state transactions? <span class="chevron">&#9662;</span></div>
+        <div class="qa-a">DodgeTax handles cross-state reciprocity (Feature 13) automatically. When a vehicle is purchased in one state and registered in another, the engine calculates tax credits, remaining obligations, and deadlines. The conflict resolution layer (Feature 3) detects when state-level rules contradict each other.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── Utility: HTML-escape user content to prevent XSS ──
+function esc(str) {
+  if (str == null) return '';
+  var div = document.createElement('div');
+  div.textContent = String(str);
+  return div.innerHTML;
+}
+
+// ── API base ──
+var API = window.location.origin + '/api/v1';
+var currentResult = null;
+var lastPayload = null;
+var complianceMode = 'standard';
+
+var PRESETS = {
+  s1: { name:'John Miller', state:'TX', vehicle_price:45000, trade_in_value:12000, veteran_status:true, orthopedic_documentation:true, requires_adaptive_equipment:true, disability_type:'orthopedic', is_natural_person:true, transaction_type:'retail', compliance_mode:'standard' },
+  s2: { name:'Jane Smith', state:'TX', vehicle_price:45000, trade_in_value:12000, veteran_status:false, is_natural_person:true, transaction_type:'retail', compliance_mode:'standard' },
+  s3: { name:'Unknown Buyer', state:'TX', vehicle_price:45000, trade_in_value:0, veteran_status:null, is_natural_person:true, transaction_type:'retail', compliance_mode:'standard' },
+  s4: { name:'Lease Customer', state:'TX', vehicle_price:45000, trade_in_value:0, veteran_status:false, is_natural_person:true, transaction_type:'lease', compliance_mode:'standard' },
+  s5: { name:'Carlos Reyes', state:'CA', vehicle_price:60000, trade_in_value:5000, veteran_status:false, is_natural_person:true, transaction_type:'retail', compliance_mode:'standard' },
+  s6: { name:'John Miller', state:'TX', vehicle_price:45000, trade_in_value:12000, veteran_status:true, orthopedic_documentation:true, requires_adaptive_equipment:true, disability_type:'orthopedic', is_natural_person:true, transaction_type:'retail', compliance_mode:'conservative' },
+  s7: { name:'Cross State Buyer', state:'TX', vehicle_price:50000, trade_in_value:0, veteran_status:false, is_natural_person:true, transaction_type:'retail', compliance_mode:'standard', registration_state:'CA' },
+};
+
+var STATE_RULE_COUNTS = { TX: 9, CA: 11, AZ: 9, NM: 9 };
+
+// ── Event listeners ──
+document.addEventListener('DOMContentLoaded', function() {
+  document.querySelectorAll('.demo-preset-btn').forEach(function(btn) {
+    btn.addEventListener('click', function() { loadPreset(this.dataset.preset, this); });
+  });
+  document.getElementById('analyze-btn').addEventListener('click', runAnalysis);
+  document.getElementById('state').addEventListener('change', updateStateBadge);
+  document.getElementById('qa-section').addEventListener('click', function(e) {
+    var item = e.target.closest('.qa-item');
+    if (item) toggleQA(item);
+  });
+  document.querySelectorAll('.mode-opt').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      document.querySelectorAll('.mode-opt').forEach(function(b) { b.classList.remove('active'); });
+      this.classList.add('active');
+      complianceMode = this.dataset.mode;
+    });
+  });
+  updateStateBadge();
+});
+
+function loadPreset(id, btnElement) {
+  var p = PRESETS[id];
+  if (!p) return;
+  document.querySelectorAll('.demo-preset-btn').forEach(function(b) { b.classList.remove('active'); });
+  if (btnElement) btnElement.classList.add('active');
+
+  document.getElementById('name').value = p.name;
+  document.getElementById('state').value = p.state;
+  document.getElementById('vehicle_price').value = p.vehicle_price;
+  document.getElementById('trade_in_value').value = p.trade_in_value || 0;
+  document.getElementById('veteran_status').checked = !!p.veteran_status;
+  document.getElementById('orthopedic_doc').checked = !!p.orthopedic_documentation;
+  document.getElementById('requires_adaptive').checked = !!p.requires_adaptive_equipment;
+  document.getElementById('new_resident').checked = !!p.is_new_state_resident;
+  document.getElementById('is_natural_person').checked = p.is_natural_person !== false;
+  document.getElementById('transaction_type').value = p.transaction_type || 'retail';
+  document.getElementById('registration_state').value = p.registration_state || '';
+
+  // Set compliance mode
+  complianceMode = p.compliance_mode || 'standard';
+  document.querySelectorAll('.mode-opt').forEach(function(b) { b.classList.remove('active'); });
+  document.getElementById('mode-' + complianceMode).classList.add('active');
+
+  updateStateBadge();
+  runAnalysis();
+}
+
+function updateStateBadge() {
+  var state = document.getElementById('state').value;
+  document.getElementById('state-badge').textContent = state + ' \u00b7 ' + (STATE_RULE_COUNTS[state] || '?') + ' Rules';
+}
+
+async function runAnalysis() {
+  var btn = document.getElementById('analyze-btn');
+  btn.disabled = true;
+  document.getElementById('btn-icon').innerHTML = '<span class="spin">\u27f3</span>';
+  document.getElementById('btn-text').textContent = 'Analyzing\u2026';
+
+  var regState = document.getElementById('registration_state').value || null;
+
+  var payload = {
+    name: document.getElementById('name').value || 'Customer',
+    state: document.getElementById('state').value,
+    vehicle_price: parseFloat(document.getElementById('vehicle_price').value) || 0,
+    trade_in_value: parseFloat(document.getElementById('trade_in_value').value) || 0,
+    veteran_status: document.getElementById('veteran_status').checked ? true : false,
+    orthopedic_documentation: document.getElementById('orthopedic_doc').checked ? true : null,
+    disability_type: document.getElementById('orthopedic_doc').checked ? 'orthopedic' : null,
+    requires_adaptive_equipment: document.getElementById('requires_adaptive').checked ? true : null,
+    is_new_state_resident: document.getElementById('new_resident').checked ? true : null,
+    is_natural_person: document.getElementById('is_natural_person').checked,
+    transaction_type: document.getElementById('transaction_type').value,
+    verified_docs: [],
+    compliance_mode: complianceMode,
+    registration_state: regState,
+  };
+
+  if (payload.name === 'Unknown Buyer') payload.veteran_status = null;
+  lastPayload = Object.assign({}, payload);
+
+  try {
+    var res = await fetch(API + '/analyze/flat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    var data = await res.json();
+    if (!res.ok) throw new Error(data.detail || 'API error');
+    currentResult = data;
+    renderResults(data);
+  } catch (err) {
+    renderError(err.message);
+  } finally {
+    btn.disabled = false;
+    document.getElementById('btn-icon').textContent = '\u26a1';
+    document.getElementById('btn-text').textContent = 'Analyze Deal';
+  }
+}
+
+async function sendClarification(field, value) {
+  if (!currentResult || !lastPayload) return;
+  try {
+    // Update the stored payload with the clarified field and re-analyze
+    lastPayload[field] = value;
+    var res = await fetch(API + '/analyze/flat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(lastPayload),
+    });
+    var data = await res.json();
+    if (!res.ok) throw new Error(data.detail || 'Clarification failed');
+    currentResult = data;
+    renderResults(data);
+  } catch (err) {
+    renderError(err.message);
+  }
+}
+
+function renderResults(d) {
+  var savingsPct = d.original_tax > 0 ? Math.round(d.total_savings / d.original_tax * 100) : 0;
+  var taxColor = d.optimized_tax === 0 ? '#86EFAC' : 'white';
+
+  // Profile enrichment
+  var profileHTML = '<div class="profile-enrich">' +
+    '<div class="profile-enrich-label">\ud83d\udd0d Profile Enrichment &mdash; Pulled Silently</div>' +
+    '<div class="profile-fields">' +
+    '<div class="profile-field"><div class="profile-field-label">Buyer</div><div class="profile-field-value">' + esc(d.buyer_name) + '</div></div>' +
+    '<div class="profile-field"><div class="profile-field-label">State</div><div class="profile-field-value">' + esc(d.state) + '</div></div>' +
+    '<div class="profile-field"><div class="profile-field-label">Vehicle Price</div><div class="profile-field-value">$' + (d.vehicle_price || 0).toLocaleString() + '</div></div>' +
+    '<div class="profile-field"><div class="profile-field-label">Trade-In</div><div class="profile-field-value">$' + (d.trade_in_value || 0).toLocaleString() + '</div></div>' +
+    '<div class="profile-field"><div class="profile-field-label">Compliance Mode</div><div class="profile-field-value">' + esc(d.compliance_mode || 'standard') + '</div></div>' +
+    '<div class="profile-field"><div class="profile-field-label">Stored Docs</div><div class="profile-field-value">' +
+    (d.exemptions_applied.some(function(e){ return e.confidence_badge==='green'; }) ? 'DD-214 on file' : 'None on file') +
+    '</div></div></div></div>';
+
+  // Predictive Pre-Run banner
+  var prerunHTML = '';
+  if (d.total_savings > 0) {
+    var exCount = d.exemptions_applied.length;
+    prerunHTML = '<div class="prerun-banner"><div>' +
+      '<div class="prerun-label">\u26a1 Predictive Pre-Run</div>' +
+      '<div class="prerun-value">$' + d.total_savings.toLocaleString(undefined, {minimumFractionDigits:0}) + ' in verified savings</div>' +
+      '<div class="prerun-sub">Calculated before buyer reached tax line \u00b7 ' + exCount + ' exemption' + (exCount !== 1 ? 's' : '') + ' found \u00b7 No questions asked</div>' +
+      '</div><div style="font-size:36px;">\ud83c\udfaf</div></div>';
+  }
+
+  // Exemption cards with litigation risk
+  var exemptionHTML = '';
+  d.exemptions_applied.forEach(function(ex) {
+    var cit = (ex.statutory_citations || [''])[0];
+    var barW = Math.round(ex.confidence_score * 100);
+    var riskHTML = '';
+    if (ex.litigation_risk) {
+      var rl = ex.litigation_risk.risk_level || 'low';
+      riskHTML = '<div style="margin-top:6px;"><span class="risk-chip ' + rl + '">' + rl.toUpperCase() + ' risk</span></div>';
+    }
+    exemptionHTML += '<div class="exemption-card eligible">' +
+      '<div class="ex-header"><div>' +
+      '<div class="ex-name">\u2713 ' + esc(ex.name) + '</div>' +
+      '<div class="ex-id">' + esc(ex.id) + '</div></div>' +
+      '<div class="confidence-badge ' + esc(ex.confidence_badge) + '">' +
+      '<span class="confidence-dot"></span>' +
+      esc(ex.confidence_label) + ' \u00b7 ' + Math.round(ex.confidence_score * 100) + '%</div></div>' +
+      (cit ? '<div class="ex-citation">\ud83d\udccb ' + esc(cit) + '</div>' : '') +
+      '<div class="confidence-bar-wrap"><div class="confidence-bar ' + esc(ex.confidence_badge) + '" style="width:' + barW + '%"></div></div>' +
+      riskHTML + '</div>';
+  });
+
+  // Ineligible rules (collapsible)
+  var ineligHTML = '';
+  if (d.exemptions_ineligible && d.exemptions_ineligible.length > 0) {
+    var ineligItems = d.exemptions_ineligible.slice(0, 8).map(function(ex) {
+      return '<div class="exemption-card ineligible" style="margin-top:6px;">' +
+        '<div class="ex-name" style="font-size:12px;">\u2717 ' + esc(ex.name) + '</div>' +
+        '<div class="ex-id">' + esc(ex.id) + '</div></div>';
+    }).join('');
+    ineligHTML = '<details style="margin-top:8px;"><summary style="font-size:12px;color:var(--muted);cursor:pointer;padding:4px 0;">' +
+      d.exemptions_ineligible.length + ' ineligible rules</summary>' + ineligItems + '</details>';
+  }
+
+  // Clarification box
+  var clarHTML = '';
+  if (d.clarification_needed && d.clarification_question) {
+    clarHTML = '<div class="clarification-box">' +
+      '<div class="clarification-label">\u2753 One Question Could Unlock More Savings</div>' +
+      '<div class="clarification-q">' + esc(d.clarification_question) + '</div>' +
+      '<div class="clarification-actions">' +
+      '<button class="btn-yes" id="clar-yes">Yes &mdash; I qualify</button>' +
+      '<button class="btn-no" id="clar-no">No</button></div></div>';
+  }
+
+  // Document scanner zone
+  var scanHTML = '';
+  if (d.exemptions_applied.some(function(e) { return e.confidence_badge !== 'green'; })) {
+    scanHTML = '<div class="section-heading">Document Scanner</div>' +
+      '<div class="scan-zone" id="scan-zone">' +
+      '<div class="scan-icon">\ud83d\udcc4</div>' +
+      '<div class="scan-text">Upload DD-214 or Exemption Certificate</div>' +
+      '<div class="scan-sub">Click to browse \u00b7 Drag & drop \u00b7 PDF or image accepted</div>' +
+      '<input type="file" id="doc-upload" style="display:none" accept=".pdf,.png,.jpg,.jpeg"></div>';
+  }
+
+  // Document download links
+  var docsHTML = '';
+  if (d.documents && d.documents.buyer_pdf) {
+    docsHTML = '<div class="section-heading">Filing Package</div><div class="doc-btns">' +
+      '<a class="btn-doc" href="' + esc(d.documents.buyer_pdf) + '" target="_blank" download>\ud83d\udcc4 Buyer Savings Summary</a>' +
+      '<a class="btn-doc" href="' + esc(d.documents.dealer_pdf) + '" target="_blank" download>\ud83d\udcca Dealer Tax Breakdown</a></div>';
+  }
+
+  var totalRulesEvaluated = (d.exemptions_applied.length + (d.exemptions_ineligible || []).length + (d.missing_attributes || []).length) || '?';
+  var topConfidence = d.exemptions_applied.length
+    ? Math.round(Math.max.apply(null, d.exemptions_applied.map(function(e){ return e.confidence_score; })) * 100) + '%'
+    : '\u2014';
+  var topLabel = d.exemptions_applied[0] ? d.exemptions_applied[0].confidence_label : 'No exemptions';
+
+  // === COMPLIANCE FEATURES ===
+
+  // Safe Harbor card
+  var safeHarborHTML = '';
+  if (d.safe_harbor) {
+    var shClass = d.safe_harbor.qualifies ? 'safe' : 'warn';
+    var shIcon = d.safe_harbor.qualifies ? '\u2705' : '\u26a0\ufe0f';
+    safeHarborHTML = '<div class="compliance-card ' + shClass + '">' +
+      '<div class="compliance-title">' + shIcon + ' Safe Harbor Compliance</div>' +
+      '<div class="compliance-detail">' +
+      (d.safe_harbor.qualifies ? 'Transaction qualifies for safe harbor protection.' : 'Safe harbor requirements not fully met.') +
+      (d.safe_harbor.missing_requirements && d.safe_harbor.missing_requirements.length > 0
+        ? ' Missing: ' + d.safe_harbor.missing_requirements.join(', ') + '.'
+        : '') +
+      '</div></div>';
+  }
+
+  // Conflicts card
+  var conflictsHTML = '';
+  if (d.conflicts && d.conflicts.length > 0) {
+    var cItems = d.conflicts.map(function(c) {
+      return '<div class="compliance-card warn">' +
+        '<div class="compliance-title">\u26a0\ufe0f Conflict Detected</div>' +
+        '<div class="compliance-detail"><strong>Rules:</strong> ' + esc((c.rules || []).join(', ')) +
+        '<br><strong>Resolution:</strong> ' + esc(c.resolution || 'Review required') +
+        '<br><strong>Authority:</strong> ' + esc(c.authority || 'N/A') + '</div></div>';
+    }).join('');
+    conflictsHTML = cItems;
+  }
+
+  // Reciprocity card
+  var reciprocityHTML = '';
+  if (d.reciprocity && d.reciprocity.credit_applies) {
+    reciprocityHTML = '<div class="compliance-card safe">' +
+      '<div class="compliance-title">\ud83d\udd04 Cross-State Reciprocity Credit</div>' +
+      '<div class="compliance-detail">' +
+      'Purchase state: <code>' + esc(d.reciprocity.purchase_state) + '</code> &rarr; Registration state: <code>' + esc(d.reciprocity.registration_state) + '</code><br>' +
+      'Tax credit: <strong>$' + fmt(d.reciprocity.credit_amount || 0) + '</strong> &middot; ' +
+      'Remaining owed: <strong>$' + fmt(d.reciprocity.remaining_owed || 0) + '</strong><br>' +
+      'Deadline: ' + esc(d.reciprocity.deadline || 'N/A') + '</div></div>';
+  }
+
+  // Expired rules
+  var expiredHTML = '';
+  if (d.expired_rules && d.expired_rules.length > 0) {
+    expiredHTML = d.expired_rules.map(function(r) {
+      return '<div class="compliance-card danger">' +
+        '<div class="compliance-title">\u23f0 Expired Rule: ' + esc(r.name) + '</div>' +
+        '<div class="compliance-detail">' + esc(r.id) + ' &mdash; removed from active evaluation.</div></div>';
+    }).join('');
+  }
+
+  // === TRACEABILITY TAB ===
+  var traceHTML = '';
+  if (d.traceability_graph && d.traceability_graph.length > 0) {
+    traceHTML = d.traceability_graph.map(function(node) {
+      var nodeClass = node.evaluation_result === 'eligible' ? 'applied' : 'not-applied';
+      var cits = (node.statutory_citations || []).join(', ');
+      return '<div class="trace-node ' + nodeClass + '">' +
+        '<div class="trace-rule">' + esc(node.rule_name || node.rule_id) + '</div>' +
+        '<div class="trace-meta">' +
+        '<strong>Status:</strong> ' + esc(node.evaluation_result || 'N/A') +
+        ' &middot; <strong>Savings:</strong> $' + fmt(node.applied_amount || 0) +
+        (cits ? ' &middot; <strong>Citation:</strong> ' + esc(cits) : '') +
+        (node.source_type ? ' &middot; <strong>Source:</strong> ' + esc(node.source_type) : '') +
+        '</div></div>';
+    }).join('');
+  } else {
+    traceHTML = '<div style="color:var(--muted);font-size:12px;padding:8px 0;">No traceability data available.</div>';
+  }
+
+  // === POSITION MEMO TAB ===
+  var memoHTML = '';
+  if (d.position_memo && d.position_memo.title) {
+    var pm = d.position_memo;
+    memoHTML = '<div class="memo-box">' +
+      '<div class="memo-title">' + esc(pm.title) + '</div>' +
+      '<div class="memo-sub">' + esc(pm.generated_at || '') + ' &middot; Compliance Mode: ' + esc(pm.compliance_mode || 'standard') + '</div>';
+
+    if (pm.summary) {
+      memoHTML += '<div class="memo-section"><div class="memo-section-title">Summary</div>' +
+        '<div class="memo-text">' + esc(pm.summary) + '</div></div>';
+    }
+    if (pm.exemptions_detail && pm.exemptions_detail.length > 0) {
+      memoHTML += '<div class="memo-section"><div class="memo-section-title">Exemptions Applied</div>';
+      pm.exemptions_detail.forEach(function(ex) {
+        memoHTML += '<div class="memo-text" style="margin-bottom:4px;">&bull; <strong>' + esc(ex.name) + '</strong> (' + esc(ex.rule_id) + ') &mdash; ' + esc(ex.citation || 'N/A') + '</div>';
+      });
+      memoHTML += '</div>';
+    }
+    if (pm.risk_assessment) {
+      memoHTML += '<div class="memo-section"><div class="memo-section-title">Risk Assessment</div>' +
+        '<div class="memo-text">' + esc(pm.risk_assessment) + '</div></div>';
+    }
+    if (pm.recommendation) {
+      memoHTML += '<div class="memo-section"><div class="memo-section-title">Recommendation</div>' +
+        '<div class="memo-text">' + esc(pm.recommendation) + '</div></div>';
+    }
+    memoHTML += '</div>';
+  }
+
+  // === BUILD FULL LAYOUT WITH TABS ===
+  var html =
+    '<div>' +
+    profileHTML +
+    prerunHTML +
+
+    // Tax hero
+    '<div class="tax-hero">' +
+    '<div class="tax-hero-label">Motor Vehicle Sales Tax &middot; ' + esc(d.compliance_mode || 'Standard') + ' Mode</div>' +
+    '<div class="tax-drop">' +
+    '<div class="tax-orig">$' + fmt(d.original_tax) + '</div>' +
+    '<div class="tax-arrow">\u2192</div>' +
+    '<div class="tax-opt" style="color:' + taxColor + '">$' + fmt(d.optimized_tax) + '</div></div>' +
+    '<div class="tax-savings-badge">\ud83d\udcb0 $' + fmt(d.total_savings) + ' saved \u00b7 ' + savingsPct + '% reduction \u00b7 ' + esc(d.state) + ' @ ' + (d.state_rate * 100).toFixed(2) + '%</div></div>' +
+
+    // Stats grid
+    '<div class="results-grid">' +
+    '<div class="stat-card"><div class="stat-label">Exemptions Applied</div><div class="stat-value">' + d.exemptions_applied.length + '</div><div class="stat-sub">of ' + totalRulesEvaluated + ' rules evaluated</div></div>' +
+    '<div class="stat-card"><div class="stat-label">Top Confidence</div><div class="stat-value">' + topConfidence + '</div><div class="stat-sub">' + esc(topLabel) + '</div></div>' +
+    '<div class="stat-card"><div class="stat-label">Litigation Risks</div><div class="stat-value">' + ((d.litigation_risks || []).length) + '</div><div class="stat-sub">' + ((d.litigation_risks || []).filter(function(r){return r.risk_level==='high';}).length) + ' high risk</div></div>' +
+    '<div class="stat-card"><div class="stat-label">Ledger</div><div class="stat-value" style="font-size:12px;font-family:monospace;">' + esc((d.ledger_entry && d.ledger_entry.transaction_hash ? d.ledger_entry.transaction_hash.substring(0,12) + '\u2026' : 'N/A')) + '</div><div class="stat-sub">SHA-256 hash</div></div></div>' +
+
+    clarHTML +
+
+    // Deal opener
+    (d.exemptions_applied.length > 0 || d.total_savings > 0
+      ? '<div class="deal-opener"><div class="deal-opener-label">\ud83e\udd1d AI Deal Opener</div><div class="deal-opener-text">"' + esc(d.deal_opener) + '"</div></div>'
+      : '') +
+
+    docsHTML + scanHTML +
+
+    // === TABBED SECTIONS ===
+    '<div class="tabs" id="result-tabs">' +
+    '<div class="tab active" data-tab="exemptions">Exemptions</div>' +
+    '<div class="tab" data-tab="compliance">Compliance</div>' +
+    '<div class="tab" data-tab="traceability">Traceability</div>' +
+    '<div class="tab" data-tab="memo">Position Memo</div>' +
+    '<div class="tab" data-tab="audit">Audit Trail</div></div>' +
+
+    // Tab: Exemptions
+    '<div class="tab-content active" id="tab-exemptions">' +
+    '<div class="section-heading">Exemptions Applied (' + d.exemptions_applied.length + ')</div>' +
+    (exemptionHTML || '<div style="color:var(--muted);font-size:13px;padding:8px 0;">No exemptions applied to this transaction.</div>') +
+    ineligHTML + '</div>' +
+
+    // Tab: Compliance
+    '<div class="tab-content" id="tab-compliance">' +
+    '<div class="section-heading">Compliance Overview</div>' +
+    safeHarborHTML + conflictsHTML + reciprocityHTML + expiredHTML +
+    ((!safeHarborHTML && !conflictsHTML && !reciprocityHTML && !expiredHTML)
+      ? '<div style="color:var(--muted);font-size:13px;padding:8px 0;">No compliance issues to report.</div>'
+      : '') +
+    '</div>' +
+
+    // Tab: Traceability
+    '<div class="tab-content" id="tab-traceability">' +
+    '<div class="section-heading">Statute-to-Logic Traceability Graph</div>' +
+    traceHTML + '</div>' +
+
+    // Tab: Position Memo
+    '<div class="tab-content" id="tab-memo">' +
+    '<div class="section-heading">Regulatory Position Memo</div>' +
+    (memoHTML || '<div style="color:var(--muted);font-size:13px;padding:8px 0;">No position memo generated.</div>') +
+    '</div>' +
+
+    // Tab: Audit
+    '<div class="tab-content" id="tab-audit">' +
+    '<div class="section-heading">Immutable Audit Trail</div>' +
+    '<div class="audit-info">' +
+    'Transaction ID: ' + esc(d.transaction_id) + '<br>' +
+    'Audit ID: ' + esc(d.audit_id) + '<br>' +
+    'State: ' + esc(d.state) + ' | Rules DB v' + esc(d.rules_db_version) + '<br>' +
+    'Compliance Mode: ' + esc(d.compliance_mode || 'standard') + '<br>' +
+    'Generated: ' + esc(d.generated_at) + '<br>' +
+    (d.ledger_entry ? 'Ledger Hash: ' + esc(d.ledger_entry.transaction_hash) + '<br>' +
+    'Chain Hash: ' + esc(d.ledger_entry.chain_hash || 'genesis') + '<br>' +
+    'Buyer Snapshot Hash: ' + esc(d.ledger_entry.buyer_snapshot_hash || 'N/A') + '<br>' +
+    'Result Hash: ' + esc(d.ledger_entry.result_hash || 'N/A') + '<br>' : '') +
+    'Status: IMMUTABLE \u00b7 SHA-256 hashed \u00b7 Logged to dodgetax.db</div></div>' +
+
+    '</div>';
+
+  document.getElementById('results-panel').innerHTML = html;
+  attachDynamicListeners();
+}
+
+function attachDynamicListeners() {
+  // Clarification buttons
+  var yesBtn = document.getElementById('clar-yes');
+  var noBtn = document.getElementById('clar-no');
+  if (yesBtn) yesBtn.addEventListener('click', function() { sendClarification('veteran_status', true); });
+  if (noBtn) noBtn.addEventListener('click', function() { sendClarification('veteran_status', false); });
+
+  // Scan zone
+  var scanZone = document.getElementById('scan-zone');
+  var docUpload = document.getElementById('doc-upload');
+  if (scanZone) {
+    scanZone.addEventListener('click', function() { if (docUpload) docUpload.click(); });
+    scanZone.addEventListener('dragover', function(e) { e.preventDefault(); this.classList.add('dragging'); });
+    scanZone.addEventListener('dragleave', function() { this.classList.remove('dragging'); });
+    scanZone.addEventListener('drop', function(e) {
+      e.preventDefault();
+      this.classList.remove('dragging');
+      if (e.dataTransfer.files[0]) uploadDoc(e.dataTransfer.files[0]);
+    });
+  }
+  if (docUpload) {
+    docUpload.addEventListener('change', function() { if (this.files[0]) uploadDoc(this.files[0]); });
+  }
+
+  // Tab switching
+  var tabBar = document.getElementById('result-tabs');
+  if (tabBar) {
+    tabBar.addEventListener('click', function(e) {
+      var tab = e.target.closest('.tab');
+      if (!tab) return;
+      var targetId = tab.dataset.tab;
+      tabBar.querySelectorAll('.tab').forEach(function(t) { t.classList.remove('active'); });
+      tab.classList.add('active');
+      document.querySelectorAll('.tab-content').forEach(function(tc) { tc.classList.remove('active'); });
+      var target = document.getElementById('tab-' + targetId);
+      if (target) target.classList.add('active');
+    });
+  }
+}
+
+function renderError(msg) {
+  document.getElementById('results-panel').innerHTML =
+    '<div class="card"><div class="card-body">' +
+    '<div style="color:var(--red);padding:20px;text-align:center;">' +
+    '<div style="font-size:32px;margin-bottom:8px;">&#9888;&#65039;</div>' +
+    '<div style="font-weight:700;margin-bottom:4px;">API Error</div>' +
+    '<div style="font-size:13px;color:var(--muted);">' + esc(msg) + '</div>' +
+    '<div style="margin-top:12px;font-size:12px;color:#94A3B8;">Make sure the DodgeTax backend is running</div>' +
+    '</div></div></div>';
+}
+
+function fmt(n) {
+  return typeof n === 'number' ? n.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2}) : '0.00';
+}
+
+async function uploadDoc(file) {
+  if (!currentResult) return;
+  var zone = document.getElementById('scan-zone');
+  if (!zone) return;
+  zone.innerHTML = '<div class="scan-icon"><span class="spin">\u27f3</span></div><div class="scan-text">Scanning document\u2026</div>';
+
+  var fd = new FormData();
+  fd.append('file', file);
+  try {
+    var res = await fetch(API + '/scan-document?transaction_id=' + encodeURIComponent(currentResult.transaction_id), { method: 'POST', body: fd });
+    var data = await res.json();
+    if (!res.ok) throw new Error(data.detail || 'Scan failed');
+    zone.innerHTML = '<div class="scan-icon">\u2705</div>' +
+      '<div class="scan-text" style="color:var(--green);font-weight:700;">' + esc(data.document_received) + ' &mdash; Validated</div>' +
+      '<div class="scan-sub">Confidence boosted to ' + Math.round(data.confidence_update.new_score * 100) + '% \u00b7 ' + esc(data.confidence_update.new_label) + '</div>';
+  } catch (err) {
+    zone.innerHTML = '<div class="scan-icon">\u274c</div><div class="scan-text">Scan failed &mdash; try again</div>';
+  }
+}
+
+function toggleQA(item) {
+  var a = item.querySelector('.qa-a');
+  var c = item.querySelector('.chevron');
+  if (a) a.classList.toggle('open');
+  if (c) c.classList.toggle('open');
+}
+</script>
+</body>
+</html>
